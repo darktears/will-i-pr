@@ -36,66 +36,85 @@ export class SetupPanel extends LitElement {
         }
 
         .content {
+            box-sizing: border-box;
             display: flex;
             flex-direction: column;
-            align-self: center;
-            justify-content: center;
+            justify-content: space-evenly;
             height: 100%;
             width: 100%;
+            max-width: 420px;
+            margin: 0 auto;
+            padding: 16px;
         }
 
-        .content-item {
+        .logo {
+            align-self: center;
+            flex-shrink: 0;
+            width: min(60vw, 240px);
+        }
+
+        .section {
             display: flex;
-            flex-direction: row;
-            align-items: center;
-            margin-left: 10px;
-            margin-right: 10px;
-            margin-bottom: 20px;
-            width: 90%;
+            flex-direction: column;
+            align-items: stretch;
+            gap: 12px;
         }
 
         .pr-panel-title {
-            font-size: 1.5rem;
-            width: 90%;
-        }
-
-        .column {
-            flex-direction: column;
-            align-items: stretch;
+            font-size: 1.4rem;
+            text-align: center;
         }
 
         .time-inputs {
+            display: flex;
+            justify-content: center;
             align-items: flex-end;
+            gap: 8px;
         }
 
         .time-separator {
+            display: flex;
+            align-items: center;
+            height: 40px;
             font-size: 2rem;
-            padding-bottom: 6px;
         }
 
-        sl-radio-group {
+        sl-radio-group::part(form-control-input),
+        sl-radio-group::part(button-group),
+        sl-radio-group::part(button-group__base) {
+            display: flex;
+            width: 100%;
+        }
+
+        sl-radio-button {
+            flex: 1;
+        }
+
+        sl-radio-button::part(button) {
             width: 100%;
         }
 
         sl-input {
-            width: 35%;
-            margin: 2px;
+            width: 130px;
+        }
+
+        sl-input::part(form-control-label) {
+            display: block;
+            text-align: center;
         }
 
         sl-input::part(input) {
-            font-size: 1.5rem;
+            font-size: 1.8rem;
             text-align: center;
         }
 
         .error {
             color: var(--sl-color-red-400);
-            margin: 0 10px 10px;
+            text-align: center;
         }
 
         sl-button {
-            width: 90%;
-            margin-left: 10px;
-            margin-right: 10px;
+            width: 100%;
         }
     `;
 
@@ -219,27 +238,32 @@ export class SetupPanel extends LitElement {
         return html`
             <div class="root">
                 <div class="content">
-                    <div class="content-item column">
+                    <svg class="logo" viewBox="48 116 416 300" role="img" aria-label="Will I PR?">
+                        <rect x="78" y="146" width="356" height="220" rx="110" fill="none" stroke="var(--theme-color)" stroke-width="40"/>
+                        <rect x="250" y="326" width="14" height="80" rx="7" fill="white"/>
+                        <circle cx="176" cy="366" r="27" fill="#22c55e" stroke="black" stroke-width="6"/>
+                    </svg>
+                    <div class="section">
                         <div class="pr-panel-title">Select Distance (m):</div>
                         <sl-radio-group id="distance" value="${this._saved.distance}">
                             ${DISTANCES.map(d => html`<sl-radio-button value="${d}">${d}</sl-radio-button>`)}
                         </sl-radio-group>
                     </div>
-                    <div class="content-item">
-                        <div class="pr-panel-title"> What's your PR target?</div>
-                    </div>
-                    <div class="content-item time-inputs">
-                        <sl-input id="minutes-pr" label="Minutes" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2"
-                            value="${this._saved.minutes}"
-                            @sl-focus="${e => e.target.select()}"
-                            @sl-input="${this._onTimeInput}"
-                            @keydown="${this._onTimeKeydown}"></sl-input>
-                        <span class="time-separator">:</span>
-                        <sl-input id="seconds-pr" label="Seconds" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2"
-                            value="${this._saved.seconds}"
-                            @sl-focus="${e => e.target.select()}"
-                            @sl-input="${this._onTimeInput}"
-                            @keydown="${this._onTimeKeydown}"></sl-input>
+                    <div class="section">
+                        <div class="pr-panel-title">What's your PR target?</div>
+                        <div class="time-inputs">
+                            <sl-input id="minutes-pr" label="Minutes" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2"
+                                value="${this._saved.minutes}"
+                                @sl-focus="${e => e.target.select()}"
+                                @sl-input="${this._onTimeInput}"
+                                @keydown="${this._onTimeKeydown}"></sl-input>
+                            <span class="time-separator">:</span>
+                            <sl-input id="seconds-pr" label="Seconds" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2"
+                                value="${this._saved.seconds}"
+                                @sl-focus="${e => e.target.select()}"
+                                @sl-input="${this._onTimeInput}"
+                                @keydown="${this._onTimeKeydown}"></sl-input>
+                        </div>
                     </div>
                     ${this._error ? html`<div class="error" role="alert">${this._error}</div>` : ''}
                     <sl-button variant="primary" size="large" @click="${this._moveToRace}">Next</sl-button>

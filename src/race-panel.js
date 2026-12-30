@@ -55,6 +55,7 @@ export class RacePanel extends LitElement {
         }
 
         .splits {
+            flex: 1;
             box-sizing: border-box;
             width: 100vw;
             min-height: 20vh;
@@ -72,17 +73,56 @@ export class RacePanel extends LitElement {
             flex-direction: column;
             justify-content: center;
             align-items: center;
-            height: 45vh;
+            margin-top: 3vh;
         }
 
-        .rounded-time {
-            border: solid 4px var(--theme-color);
-            border-radius: 50%;
-            width: 300px;
-            height: 300px;
+        .track {
+            position: relative;
+            width: min(94vw, 380px);
+            aspect-ratio: 360 / 210;
+        }
+
+        .track svg {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        .lane {
+            fill: none;
+            stroke: var(--theme-color);
+            stroke-width: 2;
+        }
+
+        .lane.surface {
+            fill: color-mix(in srgb, var(--theme-color) 30%, transparent);
+            stroke-width: 3;
+        }
+
+        .lane.infield {
+            fill: black;
+        }
+
+        .finish-line {
+            fill: white;
+        }
+
+        .track-content {
+            position: absolute;
+            inset: 0;
             display: flex;
+            flex-direction: column;
             justify-content: center;
             align-items: center;
+        }
+
+        #elapsedTimer {
+            font-size: min(2.5rem, 9.5vw);
+        }
+
+        .lap-count {
+            font-size: 1.1rem;
+            color: var(--sl-color-teal-300);
         }
 
         .timer-buttons {
@@ -153,8 +193,8 @@ export class RacePanel extends LitElement {
             display: flex;
             flex-direction: column;
             border-top: solid 2px white;
-            margin-top: 5px;
-            margin-bottom: 5px;
+            margin-top: 3vh;
+            margin-bottom: 3vh;
         }
 
         .ahead {
@@ -483,6 +523,14 @@ export class RacePanel extends LitElement {
         return this._formatPace(timeMin / distanceMiles, 'min/mile');
     }
 
+    _lapLabel() {
+        const totalLaps = Math.ceil(Number(this.distance) / 400);
+        if (totalLaps === 0) {
+            return '';
+        }
+        return this.splits.length >= totalLaps ? 'Finished' : `Lap ${this.splits.length + 1} / ${totalLaps}`;
+    }
+
     _formatTime(time) {
         const pad = n => String(n).padStart(2, '0');
         const m = Math.floor(time / 60000);
@@ -499,7 +547,20 @@ export class RacePanel extends LitElement {
                     <div class="projected-pace">Pace to PR: ${this._computePaceinMilesFromDistance(this.distance, this.pr)}</div>
                 </div>
                 <div class="timer">
-                    <div class="rounded-time" id="elapsedTimer">00 : 00 : 00</div>
+                    <div class="track">
+                        <svg viewBox="0 0 360 210" aria-hidden="true">
+                            <rect class="lane surface" x="4" y="4" width="352" height="202" rx="101"/>
+                            <rect class="lane" x="12" y="12" width="336" height="186" rx="93"/>
+                            <rect class="lane" x="20" y="20" width="320" height="170" rx="85"/>
+                            <rect class="lane" x="28" y="28" width="304" height="154" rx="77"/>
+                            <rect class="lane infield" x="36" y="36" width="288" height="138" rx="69"/>
+                            <rect class="finish-line" x="178.5" y="174" width="3" height="32"/>
+                        </svg>
+                        <div class="track-content">
+                            <div id="elapsedTimer">00 : 00 : 00</div>
+                            <div class="lap-count">${this._lapLabel()}</div>
+                        </div>
+                    </div>
                     <div class="timer-buttons">
                         <sl-icon-button name="arrow-clockwise" @click="${this.resetRace}" disabled id="resetButton" label="reset"></sl-icon-button>
                         <sl-icon-button name="play-circle" @click="${this._startRace}" id="startButton" label="start"></sl-icon-button>

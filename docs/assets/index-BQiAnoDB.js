@@ -1952,107 +1952,131 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
             background-color: black;
             width: 100%;
             height: 100%;
-            --sl-color-primary-50: var(--sl-color-green-50);
-            --sl-color-primary-100: var(--sl-color-green-100);
-            --sl-color-primary-200: var(--sl-color-green-200);
-            --sl-color-primary-300: var(--sl-color-green-300);
-            --sl-color-primary-400: var(--sl-color-green-400);
-            --sl-color-primary-500: var(--sl-color-green-500);
-            --sl-color-primary-600: var(--sl-color-green-600);
-            --sl-color-primary-700: var(--sl-color-green-700);
-            --sl-color-primary-800: var(--sl-color-green-800);
-            --sl-color-primary-900: var(--sl-color-green-900);
-            --sl-color-primary-950: var(--sl-color-green-950);
-            --sl-input-focus-ring-color: hsl(141.1 64.9% 43% / 40%);
-            --sl-input-border-color-focus: var(--sl-color-green-600);
+            --sl-color-primary-50: var(--sl-color-teal-50);
+            --sl-color-primary-100: var(--sl-color-teal-100);
+            --sl-color-primary-200: var(--sl-color-teal-200);
+            --sl-color-primary-300: var(--sl-color-teal-300);
+            --sl-color-primary-400: var(--sl-color-teal-400);
+            --sl-color-primary-500: var(--sl-color-teal-500);
+            --sl-color-primary-600: var(--theme-color);
+            --sl-color-primary-700: var(--sl-color-teal-700);
+            --sl-color-primary-800: var(--sl-color-teal-800);
+            --sl-color-primary-900: var(--sl-color-teal-900);
+            --sl-color-primary-950: var(--sl-color-teal-950);
+            --sl-input-focus-ring-color: color-mix(in srgb, var(--theme-color) 40%, transparent);
+            --sl-input-border-color-focus: var(--theme-color);
         }
 
         .content {
+            box-sizing: border-box;
             display: flex;
             flex-direction: column;
-            align-self: center;
-            justify-content: center;
+            justify-content: space-evenly;
             height: 100%;
             width: 100%;
+            max-width: 420px;
+            margin: 0 auto;
+            padding: 16px;
         }
 
-        .content-item {
+        .logo {
+            align-self: center;
+            flex-shrink: 0;
+            width: min(60vw, 240px);
+        }
+
+        .section {
             display: flex;
-            flex-direction: row;
-            align-items: center;
-            margin-left: 10px;
-            margin-right: 10px;
-            margin-bottom: 20px;
-            width: 90%;
+            flex-direction: column;
+            align-items: stretch;
+            gap: 12px;
         }
 
         .pr-panel-title {
-            font-size: 1.5rem;
-            width: 90%;
-        }
-
-        .column {
-            flex-direction: column;
-            align-items: stretch;
+            font-size: 1.4rem;
+            text-align: center;
         }
 
         .time-inputs {
+            display: flex;
+            justify-content: center;
             align-items: flex-end;
+            gap: 8px;
         }
 
         .time-separator {
+            display: flex;
+            align-items: center;
+            height: 40px;
             font-size: 2rem;
-            padding-bottom: 6px;
         }
 
-        sl-radio-group {
+        sl-radio-group::part(form-control-input),
+        sl-radio-group::part(button-group),
+        sl-radio-group::part(button-group__base) {
+            display: flex;
+            width: 100%;
+        }
+
+        sl-radio-button {
+            flex: 1;
+        }
+
+        sl-radio-button::part(button) {
             width: 100%;
         }
 
         sl-input {
-            width: 35%;
-            margin: 2px;
+            width: 130px;
+        }
+
+        sl-input::part(form-control-label) {
+            display: block;
+            text-align: center;
         }
 
         sl-input::part(input) {
-            font-size: 1.5rem;
+            font-size: 1.8rem;
             text-align: center;
         }
 
         .error {
             color: var(--sl-color-red-400);
-            margin: 0 10px 10px;
+            text-align: center;
         }
 
         sl-button {
-            width: 90%;
-            margin-left: 10px;
-            margin-right: 10px;
+            width: 100%;
         }
     `;static get properties(){return{distance:{type:Number,reflectToAttribute:!0,attribute:!0},pr:{type:Number,reflectToAttribute:!0,attribute:!0},_error:{state:!0}}}set distance(e){let t=this._distance;this._distance=e,this.requestUpdate(`distance`,t)}get distance(){return this._distance}set pr(e){let t=this._pr;this._pr=e,this.requestUpdate(`pr`,t)}get pr(){return this._pr}firstUpdated(){this._distanceGroup=this.shadowRoot.querySelector(`#distance`),this._minutesInput=this.shadowRoot.querySelector(`#minutes-pr`),this._secondsInput=this.shadowRoot.querySelector(`#seconds-pr`)}constructor(){super(),this._distance=0,this._pr=0,this._error=``,this._saved=this._loadSaved()}_loadSaved(){let e={distance:`1600`,minutes:`5`,seconds:`29`};try{Object.assign(e,JSON.parse(localStorage.getItem(du)))}catch{}return uu.includes(e.distance)||(e.distance=`1600`),e}_onTimeInput(e){this._error=``,e.target===this._minutesInput&&e.target.value.length>=2&&this._secondsInput.focus()}_onTimeKeydown(e){e.key===`Enter`&&(e.target===this._minutesInput?this._secondsInput.focus():this._moveToRace())}_moveToRace(){let e=this._distanceGroup.value,t=Number(this._minutesInput.value),n=Number(this._secondsInput.value);if(!Number.isInteger(t)||!Number.isInteger(n)||t<0||t>=60||n<0||n>=60){this._error=`Enter minutes and seconds between 0 and 59.`;return}if(t===0&&n===0){this._error=`Enter a PR time greater than zero.`;return}this._error=``;try{localStorage.setItem(du,JSON.stringify({distance:e,minutes:String(t),seconds:String(n)}))}catch{}this.shadowRoot.host.style.display=`none`,this.distance=e,this.pr=this._calculatePRinMilliseconds(t,n);let r=new CustomEvent(`distance-changed`,{detail:{message:`distance changed`,distance:this.distance},bubbles:!0,composed:!0});this.dispatchEvent(r),r=new CustomEvent(`pr-changed`,{detail:{message:`pr changed`,pr:this.pr},bubbles:!0,composed:!0}),this.dispatchEvent(r)}_calculatePRinMilliseconds(e,t){return(e*60+t)*1e3}render(){return v`
             <div class="root">
                 <div class="content">
-                    <div class="content-item column">
+                    <svg class="logo" viewBox="48 116 416 300" role="img" aria-label="Will I PR?">
+                        <rect x="78" y="146" width="356" height="220" rx="110" fill="none" stroke="var(--theme-color)" stroke-width="40"/>
+                        <rect x="250" y="326" width="14" height="80" rx="7" fill="white"/>
+                        <circle cx="176" cy="366" r="27" fill="#22c55e" stroke="black" stroke-width="6"/>
+                    </svg>
+                    <div class="section">
                         <div class="pr-panel-title">Select Distance (m):</div>
                         <sl-radio-group id="distance" value="${this._saved.distance}">
                             ${uu.map(e=>v`<sl-radio-button value="${e}">${e}</sl-radio-button>`)}
                         </sl-radio-group>
                     </div>
-                    <div class="content-item">
-                        <div class="pr-panel-title"> What's your PR target?</div>
-                    </div>
-                    <div class="content-item time-inputs">
-                        <sl-input id="minutes-pr" label="Minutes" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2"
-                            value="${this._saved.minutes}"
-                            @sl-focus="${e=>e.target.select()}"
-                            @sl-input="${this._onTimeInput}"
-                            @keydown="${this._onTimeKeydown}"></sl-input>
-                        <span class="time-separator">:</span>
-                        <sl-input id="seconds-pr" label="Seconds" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2"
-                            value="${this._saved.seconds}"
-                            @sl-focus="${e=>e.target.select()}"
-                            @sl-input="${this._onTimeInput}"
-                            @keydown="${this._onTimeKeydown}"></sl-input>
+                    <div class="section">
+                        <div class="pr-panel-title">What's your PR target?</div>
+                        <div class="time-inputs">
+                            <sl-input id="minutes-pr" label="Minutes" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2"
+                                value="${this._saved.minutes}"
+                                @sl-focus="${e=>e.target.select()}"
+                                @sl-input="${this._onTimeInput}"
+                                @keydown="${this._onTimeKeydown}"></sl-input>
+                            <span class="time-separator">:</span>
+                            <sl-input id="seconds-pr" label="Seconds" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2"
+                                value="${this._saved.seconds}"
+                                @sl-focus="${e=>e.target.select()}"
+                                @sl-input="${this._onTimeInput}"
+                                @keydown="${this._onTimeKeydown}"></sl-input>
+                        </div>
                     </div>
                     ${this._error?v`<div class="error" role="alert">${this._error}</div>`:``}
                     <sl-button variant="primary" size="large" @click="${this._moveToRace}">Next</sl-button>
@@ -2108,6 +2132,7 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
         }
 
         .splits {
+            flex: 1;
             box-sizing: border-box;
             width: 100vw;
             min-height: 20vh;
@@ -2125,17 +2150,56 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
             flex-direction: column;
             justify-content: center;
             align-items: center;
-            height: 45vh;
+            margin-top: 3vh;
         }
 
-        .rounded-time {
-            border: solid 4px var(--sl-color-green-500);
-            border-radius: 50%;
-            width: 300px;
-            height: 300px;
+        .track {
+            position: relative;
+            width: min(94vw, 380px);
+            aspect-ratio: 360 / 210;
+        }
+
+        .track svg {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        .lane {
+            fill: none;
+            stroke: var(--theme-color);
+            stroke-width: 2;
+        }
+
+        .lane.surface {
+            fill: color-mix(in srgb, var(--theme-color) 30%, transparent);
+            stroke-width: 3;
+        }
+
+        .lane.infield {
+            fill: black;
+        }
+
+        .finish-line {
+            fill: white;
+        }
+
+        .track-content {
+            position: absolute;
+            inset: 0;
             display: flex;
+            flex-direction: column;
             justify-content: center;
             align-items: center;
+        }
+
+        #elapsedTimer {
+            font-size: min(2.5rem, 9.5vw);
+        }
+
+        .lap-count {
+            font-size: 1.1rem;
+            color: var(--sl-color-teal-300);
         }
 
         .timer-buttons {
@@ -2149,8 +2213,8 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
 
         #startButton {
             touch-action: manipulation;
-            background-color: var(--sl-color-green-500);
-            border: solid 1px var(--sl-color-green-200);
+            background-color: var(--theme-color);
+            border: solid 1px var(--sl-color-teal-300);
             color: white;
             border-radius: 10px;
             width: 50%;
@@ -2162,8 +2226,8 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
 
         #lapButton {
             touch-action: manipulation;
-            background-color: var(--sl-color-teal-500);
-            border: solid 1px var(--sl-color-teal-200);
+            background-color: var(--sl-color-neutral-300);
+            border: solid 1px var(--theme-color);
             color: white;
             border-radius: 10px;
             width: 25%;
@@ -2206,8 +2270,8 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
             display: flex;
             flex-direction: column;
             border-top: solid 2px white;
-            margin-top: 5px;
-            margin-bottom: 5px;
+            margin-top: 3vh;
+            margin-bottom: 3vh;
         }
 
         .ahead {
@@ -2276,7 +2340,7 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
         }
 
         .projected-pace {
-            color: var(--sl-color-green-600);
+            color: var(--sl-color-teal-400);
             font-size: 1.2rem;
         }
 
@@ -2315,14 +2379,27 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
                 <div>${this._computePaceinMiles(t)}</div>
                 <div class="split-delta">${n===0?``:n<0?`-`:`+`}${this._formatShortTime(Math.abs(n))}</div>
             </div>
-        `}_computePaceinMilesFromDistance(e,t){if(e===0||t===0)return`00:00 min/mile`;let n=Number(e)/1609.344,r=t/6e4;return this._formatPace(r/n,`min/mile`)}_formatTime(e){let t=e=>String(e).padStart(2,`0`),n=Math.floor(e/6e4),r=Math.floor(e%6e4/1e3),i=Math.floor(e%1e3/10);return`${t(n)} : ${t(r)} : ${t(i)}`}render(){return v`
+        `}_computePaceinMilesFromDistance(e,t){if(e===0||t===0)return`00:00 min/mile`;let n=Number(e)/1609.344,r=t/6e4;return this._formatPace(r/n,`min/mile`)}_lapLabel(){let e=Math.ceil(Number(this.distance)/400);return e===0?``:this.splits.length>=e?`Finished`:`Lap ${this.splits.length+1} / ${e}`}_formatTime(e){let t=e=>String(e).padStart(2,`0`),n=Math.floor(e/6e4),r=Math.floor(e%6e4/1e3),i=Math.floor(e%1e3/10);return`${t(n)} : ${t(r)} : ${t(i)}`}render(){return v`
             <div class="root">
                 <div class="header">
                     Distance: ${this.distance}
                     <div class="projected-pace">Pace to PR: ${this._computePaceinMilesFromDistance(this.distance,this.pr)}</div>
                 </div>
                 <div class="timer">
-                    <div class="rounded-time" id="elapsedTimer">00 : 00 : 00</div>
+                    <div class="track">
+                        <svg viewBox="0 0 360 210" aria-hidden="true">
+                            <rect class="lane surface" x="4" y="4" width="352" height="202" rx="101"/>
+                            <rect class="lane" x="12" y="12" width="336" height="186" rx="93"/>
+                            <rect class="lane" x="20" y="20" width="320" height="170" rx="85"/>
+                            <rect class="lane" x="28" y="28" width="304" height="154" rx="77"/>
+                            <rect class="lane infield" x="36" y="36" width="288" height="138" rx="69"/>
+                            <rect class="finish-line" x="178.5" y="174" width="3" height="32"/>
+                        </svg>
+                        <div class="track-content">
+                            <div id="elapsedTimer">00 : 00 : 00</div>
+                            <div class="lap-count">${this._lapLabel()}</div>
+                        </div>
+                    </div>
                     <div class="timer-buttons">
                         <sl-icon-button name="arrow-clockwise" @click="${this.resetRace}" disabled id="resetButton" label="reset"></sl-icon-button>
                         <sl-icon-button name="play-circle" @click="${this._startRace}" id="startButton" label="start"></sl-icon-button>
@@ -2355,7 +2432,7 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
     }
 
     .root {
-        background-color: var(--sl-color-green-400);
+        background-color: var(--theme-color);
         font-size: 1.5rem;
         text-align: center;
         font-style: italic;
