@@ -218,7 +218,6 @@ export class RacePanel extends LitElement {
     firstUpdated() {
         this._elapsedTimer = this.shadowRoot.querySelector('#elapsedTimer');
         this._startButton = this.shadowRoot.querySelector('#startButton');
-        this._pauseButton = this.shadowRoot.querySelector('#pauseButton');
         this._resetButton = this.shadowRoot.querySelector('#resetButton');
         this._lapButton = this.shadowRoot.querySelector('#lapButton');
         this._projectedTime = this.shadowRoot.querySelector('#projected-time');
@@ -231,12 +230,11 @@ export class RacePanel extends LitElement {
     _timer;
     _elapsedTimer;
     _startButton;
-    _pauseButton;
     _resetButton;
     _lapButton;
     _splits = [];
-    _absoluteSplits = [];
     _elapsedTime;
+    _startedAt = 0;
     _wakeLock;
 
     constructor() {
@@ -246,20 +244,17 @@ export class RacePanel extends LitElement {
         this._numberOfLapsLeft = 0;
         this._timer = null;
         this._elapsedTime = 0;
-        this._absoluteSplits = [];
         this._wakeLock = null;
     }
 
-    connectedCallback() {
-        super.connectedCallback();
-    }
-
     _calculateNumberOfLaps() {
-        this._numberOfLapsLeft = Math.round(this.distance / 400);
+        // 1500m and 3000m start on a partial first lap, so the remainder counts as a lap.
+        this._numberOfLapsLeft = Math.ceil(this.distance / 400);
     }
 
     async _startRace() {
         if (this._timer != null) {
+            this._syncElapsedTime();
             clearInterval(this._timer);
             this._timer = null;
             this._startButton.name = "play-circle";
@@ -272,17 +267,16 @@ export class RacePanel extends LitElement {
             }
             return;
         }
+        this._startedAt = performance.now() - this._elapsedTime;
         this._timer = setInterval(() => this._updateTimerDisplay(), 10);
         this._startButton.name = "pause-circle";
         this._startButton.label = "pause";
         this._resetButton.disabled = false;
         this._lapButton.disabled = false;
         if ("wakeLock" in navigator) {
-            console.log("wakeLock is supported");
             if (this._wakeLock === null) {
                 try {
                     this._wakeLock = await navigator.wakeLock.request("screen");
-                    console.log("Wake Lock is active");
                 } catch (err) {
                     console.log("Error while trying to request Wake Lock : " + err);
                 }
@@ -292,10 +286,10 @@ export class RacePanel extends LitElement {
 
     resetRace() {
         clearInterval(this._timer);
+        this._timer = null;
         this._elapsedTime = 0;
         this.splits = [];
-        this._absoluteSplits = [];
-        this._numberOfLapsLeft = Math.round(this.distance / 400);
+        this._calculateNumberOfLaps();
         this._elapsedTimer.innerHTML = ` 00 : 00 : 00 : 00`;
         this._lapButton.disabled = true;
         this._projectedTime.innerHTML = ` 00 : 00 : 00 : 00`;
@@ -309,22 +303,21 @@ export class RacePanel extends LitElement {
         }
     }
 
+    // Derive elapsed time from the clock; interval ticks drift and get throttled.
+    _syncElapsedTime() {
+        this._elapsedTime = Math.round(performance.now() - this._startedAt);
+    }
+
     _updateTimerDisplay() {
-        this._elapsedTime += 10;
+        this._syncElapsedTime();
         this._elapsedTimer.innerHTML = this._formatTime(this._elapsedTime);
     }
 
     _lap() {
-        if (this._splits.length >= 1) {
-            let lastSplit = this._elapsedTime - this._absoluteSplits[this._absoluteSplits.length - 1];
-            this.splits.push(lastSplit);
-            this._absoluteSplits.push(this._elapsedTime);
-        } else {
-            this.splits.push(this._elapsedTime);
-            this._absoluteSplits.push(this._elapsedTime);
-        }
+        this._syncElapsedTime();
+        const elapsedAtLastLap = this._splits.reduce((sum, split) => sum + split, 0);
+        this.splits = [...this._splits, this._elapsedTime - elapsedAtLastLap];
         this._numberOfLapsLeft--;
-        this.requestUpdate();
         this._calculateProjectedFinishTime();
         if (this._numberOfLapsLeft === 0) {
             this._lapButton.disabled = true;
@@ -333,15 +326,16 @@ export class RacePanel extends LitElement {
     }
 
     _calculateProjectedFinishTime() {
-        let projectedFinishTime = 0;
-        if (this._splits.length===1 && this._distance === '1500') {
-                projectedFinishTime =  this._elapsedTime + this._splits[0] * 1.25 * this._numberOfLapsLeft;
-        } else if (this._splits.length===1 && this._distance === '3000') {
-            // The first lap is half of the rest.
-            projectedFinishTime =  this._elapsedTime + this._splits[0] * 2 * this._numberOfLapsLeft;
-        } else {
-            projectedFinishTime =  this._elapsedTime + this._splits[this._splits.length - 1] * this._numberOfLapsLeft;
+        // The first split of a 1500m/3000m race is a partial lap; scale it to a 400m lap at constant pace.
+        let lapScale = 1;
+        if (this._splits.length === 1) {
+            if (this._distance === '1500') {
+                lapScale = 400 / 300;
+            } else if (this._distance === '3000') {
+                lapScale = 400 / 200;
+            }
         }
+        const projectedFinishTime = this._elapsedTime + this._splits[this._splits.length - 1] * lapScale * this._numberOfLapsLeft;
         let projectedFinishTimeDisplay = this._formatTime(projectedFinishTime);
         this._projectedTime.innerHTML = projectedFinishTimeDisplay;
         const overallAhead = projectedFinishTime - this.pr;
@@ -354,25 +348,12 @@ export class RacePanel extends LitElement {
         }
     }
 
-    _computePaceinKm(splitIndex) {
-        const split = this._splits[splitIndex];
-        let distanceKm = 0.4;
-        if (this._distance === '1500' && splitIndex === 0) {
-            distanceKm = 0.3;
-        } else if (this._distance === '3000' && splitIndex === 0) {
-            distanceKm = 0.2;
-        }
-        // Convert milliseconds to minutes
-        const timeMin = split / (1000 * 60);
-
-        const paceMinPerKm = timeMin / distanceKm;
-        const minutes = Math.floor(paceMinPerKm);
-        const secondsDecimal = (paceMinPerKm - minutes) * 60;
-        const seconds = Math.round(secondsDecimal);
-
-        const formattedSeconds = seconds < 10 ? `0${seconds}` : `${seconds}`;
-
-        return `${minutes}:${formattedSeconds} min/km`;
+    _formatPace(paceMinutes, unit) {
+        // Round to whole seconds first so 4:59.6 becomes 5:00 rather than 4:60.
+        const totalSeconds = Math.round(paceMinutes * 60);
+        const minutes = Math.floor(totalSeconds / 60);
+        const seconds = totalSeconds % 60;
+        return `${minutes}:${seconds < 10 ? '0' : ''}${seconds} ${unit}`;
     }
 
     _computePaceinMiles(splitIndex) {
@@ -389,14 +370,7 @@ export class RacePanel extends LitElement {
         // Convert milliseconds to minutes
         const timeMin = split / (1000 * 60);
 
-        const paceMinPerMile = timeMin / distanceMiles;
-        const minutes = Math.floor(paceMinPerMile);
-        const secondsDecimal = (paceMinPerMile - minutes) * 60;
-        const seconds = Math.round(secondsDecimal);
-
-        const formattedSeconds = seconds < 10 ? `0${seconds}` : `${seconds}`;
-
-        return `${minutes}:${formattedSeconds} min/mile`;
+        return this._formatPace(timeMin / distanceMiles, 'min/mile');
     }
 
     _computePaceinMilesFromDistance(distance, time) {
@@ -407,14 +381,7 @@ export class RacePanel extends LitElement {
         // Convert milliseconds to minutes
         const timeMin = time / (1000 * 60);
 
-        const paceMinPerMile = timeMin / distanceMiles.toFixed(1);
-        const minutes = Math.floor(paceMinPerMile);
-        const secondsDecimal = (paceMinPerMile - minutes) * 60;
-        const seconds = Math.round(secondsDecimal);
-
-        const formattedSeconds = seconds < 10 ? `0${seconds}` : `${seconds}`;
-
-        return `${minutes}:${formattedSeconds} min/mile`;
+        return this._formatPace(timeMin / distanceMiles, 'min/mile');
     }
 
     _formatTime(time) {
@@ -422,7 +389,7 @@ export class RacePanel extends LitElement {
         let m = Math.floor((time % 3600000) / 60000);
         let s = Math.floor((time % 60000) / 1000);
         let ms = time % 1000;
-        ms = ms / 10;
+        ms = Math.floor(ms / 10);
         return `${h < 10 ? "0" + h : h} : ${m < 10 ? "0" + m : m} : ${s < 10 ? "0" + s : s} : ${ms < 10 ? "0" + ms : ms < 100 ? "" + ms : ms}`;
     }
 
