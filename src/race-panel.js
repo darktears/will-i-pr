@@ -4,6 +4,9 @@ import '@shoelace-style/shoelace/dist/components/button/button.js';
 import '@shoelace-style/shoelace/dist/components/icon/icon.js';
 import '@shoelace-style/shoelace/dist/components/icon-button/icon-button.js';
 
+// Middle of the innermost lane in the track SVG's coordinate space.
+const TRACK = { x: 32, y: 32, width: 296, height: 146 };
+
 export class RacePanel extends LitElement {
     static styles = css`
         :host {
@@ -105,6 +108,12 @@ export class RacePanel extends LitElement {
 
         .finish-line {
             fill: white;
+        }
+
+        .ghost {
+            fill: #22c55e;
+            stroke: black;
+            stroke-width: 1.5;
         }
 
         .track-content {
@@ -321,6 +330,11 @@ export class RacePanel extends LitElement {
         this._startButton = this.shadowRoot.querySelector('#startButton');
         this._resetButton = this.shadowRoot.querySelector('#resetButton');
         this._lapButton = this.shadowRoot.querySelector('#lapButton');
+        this._ghost = this.shadowRoot.querySelector('#ghost');
+    }
+
+    updated() {
+        this._updateGhost();
     }
 
     _distance;
@@ -355,6 +369,7 @@ export class RacePanel extends LitElement {
     async _startRace() {
         if (this._timer != null) {
             this._syncElapsedTime();
+            this._updateGhost();
             clearInterval(this._timer);
             this._timer = null;
             this._startButton.name = "play-circle";
@@ -388,6 +403,7 @@ export class RacePanel extends LitElement {
         clearInterval(this._timer);
         this._timer = null;
         this._elapsedTime = 0;
+        this._updateGhost();
         this.splits = [];
         this._calculateNumberOfLaps();
         this._elapsedTimer.innerHTML = ` 00 : 00 : 00`;
@@ -410,6 +426,51 @@ export class RacePanel extends LitElement {
     _updateTimerDisplay() {
         this._syncElapsedTime();
         this._elapsedTimer.innerHTML = this._formatTime(this._elapsedTime);
+        this._updateGhost();
+    }
+
+    // Point on the middle of the innermost lane, starting at the finish line and running counter-clockwise.
+    _trackPoint(fraction) {
+        const r = TRACK.height / 2;
+        const cy = TRACK.y + r;
+        const xl = TRACK.x + r;
+        const xr = TRACK.x + TRACK.width - r;
+        const straight = xr - xl;
+        const arc = Math.PI * r;
+        let d = (((fraction % 1) + 1) % 1) * (2 * straight + 2 * arc);
+        if (d < straight / 2) {
+            return { x: (xl + xr) / 2 + d, y: cy + r };
+        }
+        d -= straight / 2;
+        if (d < arc) {
+            const a = Math.PI / 2 - d / r;
+            return { x: xr + r * Math.cos(a), y: cy + r * Math.sin(a) };
+        }
+        d -= arc;
+        if (d < straight) {
+            return { x: xr - d, y: cy - r };
+        }
+        d -= straight;
+        if (d < arc) {
+            const a = -Math.PI / 2 - d / r;
+            return { x: xl + r * Math.cos(a), y: cy + r * Math.sin(a) };
+        }
+        d -= arc;
+        return { x: xl + d, y: cy + r };
+    }
+
+    // Shows where a runner holding the PR pace would be right now.
+    _updateGhost() {
+        if (!this._ghost) {
+            return;
+        }
+        const raceMeters = Number(this.distance);
+        const covered = this.pr > 0 ? Math.min(this._elapsedTime / this.pr, 1) * raceMeters : 0;
+        // The finish line is where laps are taken, so a partial first lap starts past it.
+        const startFraction = 1 - (raceMeters % 400) / 400;
+        const point = this._trackPoint(startFraction + covered / 400);
+        this._ghost.setAttribute('cx', point.x);
+        this._ghost.setAttribute('cy', point.y);
     }
 
     _lap() {
@@ -555,6 +616,7 @@ export class RacePanel extends LitElement {
                             <rect class="lane" x="28" y="28" width="304" height="154" rx="77"/>
                             <rect class="lane infield" x="36" y="36" width="288" height="138" rx="69"/>
                             <rect class="finish-line" x="178.5" y="174" width="3" height="32"/>
+                            <circle id="ghost" class="ghost" r="5" cx="180" cy="178"/>
                         </svg>
                         <div class="track-content">
                             <div id="elapsedTimer">00 : 00 : 00</div>

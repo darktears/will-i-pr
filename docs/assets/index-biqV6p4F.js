@@ -2082,7 +2082,7 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
                     <sl-button variant="primary" size="large" @click="${this._moveToRace}">Next</sl-button>
                 </div>
             </div>
-        `}};customElements.define(`setup-panel`,ed),H.define(`sl-icon-button`);var td=class extends w{static styles=o`
+        `}};customElements.define(`setup-panel`,ed),H.define(`sl-icon-button`);var td={x:32,y:32,width:296,height:146},nd=class extends w{static styles=o`
         :host {
             width: 100%;
             height: 100%;
@@ -2182,6 +2182,12 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
 
         .finish-line {
             fill: white;
+        }
+
+        .ghost {
+            fill: #22c55e;
+            stroke: black;
+            stroke-width: 1.5;
         }
 
         .track-content {
@@ -2357,7 +2363,7 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
             gap: 8px;
             padding-bottom: 8px;
         }
-    `;static get properties(){return{distance:{type:Number,reflectToAttribute:!0,attribute:!0},pr:{type:Number,reflectToAttribute:!0,attribute:!0},splits:{type:Array,reflectToAttribute:!1,attribute:!0},_projectedFinish:{state:!0}}}set distance(e){let t=this._distance;this._distance=e,this._calculateNumberOfLaps(),this.requestUpdate(`distance`,t)}get distance(){return this._distance}set pr(e){let t=this._pr;this._pr=e,this.requestUpdate(`pr`,t)}get pr(){return this._pr}set splits(e){let t=this._splits;this._splits=e,this.requestUpdate(`splits`,t)}get splits(){return this._splits}firstUpdated(){this._elapsedTimer=this.shadowRoot.querySelector(`#elapsedTimer`),this._startButton=this.shadowRoot.querySelector(`#startButton`),this._resetButton=this.shadowRoot.querySelector(`#resetButton`),this._lapButton=this.shadowRoot.querySelector(`#lapButton`)}_distance;_pr;_numberOfLapsLeft;_timer;_elapsedTimer;_startButton;_resetButton;_lapButton;_splits=[];_elapsedTime;_startedAt=0;_wakeLock;constructor(){super(),this._distance=0,this._pr=0,this._numberOfLapsLeft=0,this._timer=null,this._elapsedTime=0,this._wakeLock=null,this._projectedFinish=null}_calculateNumberOfLaps(){this._numberOfLapsLeft=Math.ceil(this.distance/400)}async _startRace(){if(this._timer!=null)this._syncElapsedTime(),clearInterval(this._timer),this._timer=null,this._startButton.name=`play-circle`,this._startButton.label=`start`,this._lapButton.disabled=!0,this._wakeLock&&this._wakeLock.release().then(()=>{this._wakeLock=null});else if(this._startedAt=performance.now()-this._elapsedTime,this._timer=setInterval(()=>this._updateTimerDisplay(),10),this._startButton.name=`pause-circle`,this._startButton.label=`pause`,this._resetButton.disabled=!1,this._lapButton.disabled=!1,`wakeLock`in navigator&&this._wakeLock===null)try{this._wakeLock=await navigator.wakeLock.request(`screen`)}catch(e){console.log(`Error while trying to request Wake Lock : `+e)}}resetRace(){clearInterval(this._timer),this._timer=null,this._elapsedTime=0,this.splits=[],this._calculateNumberOfLaps(),this._elapsedTimer.innerHTML=` 00 : 00 : 00`,this._lapButton.disabled=!0,this._projectedFinish=null,this._startButton.name=`play-circle`,this._startButton.label=`start`,this._wakeLock&&this._wakeLock.release().then(()=>{this._wakeLock=null})}_syncElapsedTime(){this._elapsedTime=Math.round(performance.now()-this._startedAt)}_updateTimerDisplay(){this._syncElapsedTime(),this._elapsedTimer.innerHTML=this._formatTime(this._elapsedTime)}_lap(){this._syncElapsedTime();let e=this._splits.reduce((e,t)=>e+t,0);this.splits=[...this._splits,this._elapsedTime-e],this._numberOfLapsLeft--,this._calculateProjectedFinishTime(),this._numberOfLapsLeft===0&&(this._lapButton.disabled=!0,this._startRace())}_calculateProjectedFinishTime(){let e=1;this._splits.length===1&&(this._distance===`1500`?e=400/300:this._distance===`3000`&&(e=2)),this._projectedFinish=this._elapsedTime+this._splits[this._splits.length-1]*e*this._numberOfLapsLeft}_formatShortTime(e){let t=Math.floor(e/6e4),n=Math.floor(e%6e4/1e3),r=Math.floor(e%1e3/10),i=e=>String(e).padStart(2,`0`);return`${t}:${i(n)}.${i(r)}`}_renderTimeline(){let e=this._projectedFinish,t=e===null?0:e-this.pr,n=t<0?`ahead`:`behind`,r=50+(this.pr>0?Math.max(-1,Math.min(1,t/(this.pr*.1))):0)*50;return v`
+    `;static get properties(){return{distance:{type:Number,reflectToAttribute:!0,attribute:!0},pr:{type:Number,reflectToAttribute:!0,attribute:!0},splits:{type:Array,reflectToAttribute:!1,attribute:!0},_projectedFinish:{state:!0}}}set distance(e){let t=this._distance;this._distance=e,this._calculateNumberOfLaps(),this.requestUpdate(`distance`,t)}get distance(){return this._distance}set pr(e){let t=this._pr;this._pr=e,this.requestUpdate(`pr`,t)}get pr(){return this._pr}set splits(e){let t=this._splits;this._splits=e,this.requestUpdate(`splits`,t)}get splits(){return this._splits}firstUpdated(){this._elapsedTimer=this.shadowRoot.querySelector(`#elapsedTimer`),this._startButton=this.shadowRoot.querySelector(`#startButton`),this._resetButton=this.shadowRoot.querySelector(`#resetButton`),this._lapButton=this.shadowRoot.querySelector(`#lapButton`),this._ghost=this.shadowRoot.querySelector(`#ghost`)}updated(){this._updateGhost()}_distance;_pr;_numberOfLapsLeft;_timer;_elapsedTimer;_startButton;_resetButton;_lapButton;_splits=[];_elapsedTime;_startedAt=0;_wakeLock;constructor(){super(),this._distance=0,this._pr=0,this._numberOfLapsLeft=0,this._timer=null,this._elapsedTime=0,this._wakeLock=null,this._projectedFinish=null}_calculateNumberOfLaps(){this._numberOfLapsLeft=Math.ceil(this.distance/400)}async _startRace(){if(this._timer!=null)this._syncElapsedTime(),this._updateGhost(),clearInterval(this._timer),this._timer=null,this._startButton.name=`play-circle`,this._startButton.label=`start`,this._lapButton.disabled=!0,this._wakeLock&&this._wakeLock.release().then(()=>{this._wakeLock=null});else if(this._startedAt=performance.now()-this._elapsedTime,this._timer=setInterval(()=>this._updateTimerDisplay(),10),this._startButton.name=`pause-circle`,this._startButton.label=`pause`,this._resetButton.disabled=!1,this._lapButton.disabled=!1,`wakeLock`in navigator&&this._wakeLock===null)try{this._wakeLock=await navigator.wakeLock.request(`screen`)}catch(e){console.log(`Error while trying to request Wake Lock : `+e)}}resetRace(){clearInterval(this._timer),this._timer=null,this._elapsedTime=0,this._updateGhost(),this.splits=[],this._calculateNumberOfLaps(),this._elapsedTimer.innerHTML=` 00 : 00 : 00`,this._lapButton.disabled=!0,this._projectedFinish=null,this._startButton.name=`play-circle`,this._startButton.label=`start`,this._wakeLock&&this._wakeLock.release().then(()=>{this._wakeLock=null})}_syncElapsedTime(){this._elapsedTime=Math.round(performance.now()-this._startedAt)}_updateTimerDisplay(){this._syncElapsedTime(),this._elapsedTimer.innerHTML=this._formatTime(this._elapsedTime),this._updateGhost()}_trackPoint(e){let t=td.height/2,n=td.y+t,r=td.x+t,i=td.x+td.width-t,a=i-r,o=Math.PI*t,s=(e%1+1)%1*(2*a+2*o);if(s<a/2)return{x:(r+i)/2+s,y:n+t};if((s-=a/2)<o){let e=Math.PI/2-s/t;return{x:i+t*Math.cos(e),y:n+t*Math.sin(e)}}if((s-=o)<a)return{x:i-s,y:n-t};if((s-=a)<o){let e=-Math.PI/2-s/t;return{x:r+t*Math.cos(e),y:n+t*Math.sin(e)}}return s-=o,{x:r+s,y:n+t}}_updateGhost(){if(!this._ghost)return;let e=Number(this.distance),t=this.pr>0?Math.min(this._elapsedTime/this.pr,1)*e:0,n=1-e%400/400,r=this._trackPoint(n+t/400);this._ghost.setAttribute(`cx`,r.x),this._ghost.setAttribute(`cy`,r.y)}_lap(){this._syncElapsedTime();let e=this._splits.reduce((e,t)=>e+t,0);this.splits=[...this._splits,this._elapsedTime-e],this._numberOfLapsLeft--,this._calculateProjectedFinishTime(),this._numberOfLapsLeft===0&&(this._lapButton.disabled=!0,this._startRace())}_calculateProjectedFinishTime(){let e=1;this._splits.length===1&&(this._distance===`1500`?e=400/300:this._distance===`3000`&&(e=2)),this._projectedFinish=this._elapsedTime+this._splits[this._splits.length-1]*e*this._numberOfLapsLeft}_formatShortTime(e){let t=Math.floor(e/6e4),n=Math.floor(e%6e4/1e3),r=Math.floor(e%1e3/10),i=e=>String(e).padStart(2,`0`);return`${t}:${i(n)}.${i(r)}`}_renderTimeline(){let e=this._projectedFinish,t=e===null?0:e-this.pr,n=t<0?`ahead`:`behind`,r=50+(this.pr>0?Math.max(-1,Math.min(1,t/(this.pr*.1))):0)*50;return v`
             <div class="projected-row">
                 <span>Projected ${e===null?`--`:this._formatShortTime(e)}</span>
                 ${e===null?``:v`<span class="delta ${n}">${t<0?`Ahead`:`Behind`} ${this._formatShortTime(Math.abs(t))}</span>`}
@@ -2394,6 +2400,7 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
                             <rect class="lane" x="28" y="28" width="304" height="154" rx="77"/>
                             <rect class="lane infield" x="36" y="36" width="288" height="138" rx="69"/>
                             <rect class="finish-line" x="178.5" y="174" width="3" height="32"/>
+                            <circle id="ghost" class="ghost" r="5" cx="180" cy="178"/>
                         </svg>
                         <div class="track-content">
                             <div id="elapsedTimer">00 : 00 : 00</div>
@@ -2416,7 +2423,7 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
                     </div>
                 </div>
             </div>
-        `}};customElements.define(`race-panel`,td);var nd=class extends w{static styles=o`
+        `}};customElements.define(`race-panel`,nd);var rd=class extends w{static styles=o`
     :host {
         width: 100%;
         height: 100%;
@@ -2464,7 +2471,7 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
             @click="${this._backClicked}"></sl-icon-button>
         <div class="header">Will I PR?</div>
     </div>
-    `}};customElements.define(`main-header`,nd);var rd=class extends w{static styles=o`
+    `}};customElements.define(`main-header`,rd);var id=class extends w{static styles=o`
         :host {
             width: 100%;
             height: 100%;
@@ -2508,7 +2515,7 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
         <div id="fullscreen-rotate">
             Please rotate your device to portrait.
         </div>
-    `}};customElements.define(`rotate-box`,rd),eo(`/will-i-pr/`);var id=class extends w{static styles=o`
+    `}};customElements.define(`rotate-box`,id),eo(`/will-i-pr/`);var ad=class extends w{static styles=o`
     :host {
       width: 100vw;
       height: 100vh;
@@ -2557,4 +2564,4 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
           <sl-button class="reload" size="small" @click="${this._reloadSW}">Reload</sl-button>
         </sl-alert>
       </div>
-    `}};customElements.define(`main-application`,id);
+    `}};customElements.define(`main-application`,ad);
