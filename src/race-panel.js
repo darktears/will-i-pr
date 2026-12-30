@@ -222,11 +222,6 @@ export class RacePanel extends LitElement {
             text-align: right;
         }
 
-        .current-pr {
-            color: var(--sl-color-red-400);
-            font-size: 1.2rem;
-        }
-
         .projected-pace {
             color: var(--sl-color-green-600);
             font-size: 1.2rem;
@@ -355,7 +350,7 @@ export class RacePanel extends LitElement {
         this._elapsedTime = 0;
         this.splits = [];
         this._calculateNumberOfLaps();
-        this._elapsedTimer.innerHTML = ` 00 : 00 : 00 : 00`;
+        this._elapsedTimer.innerHTML = ` 00 : 00 : 00`;
         this._lapButton.disabled = true;
         this._projectedFinish = null;
         this._startButton.name = "play-circle";
@@ -403,12 +398,11 @@ export class RacePanel extends LitElement {
     }
 
     _formatShortTime(time) {
-        const h = Math.floor(time / 3600000);
-        const m = Math.floor((time % 3600000) / 60000);
+        const m = Math.floor(time / 60000);
         const s = Math.floor((time % 60000) / 1000);
         const cs = Math.floor((time % 1000) / 10);
         const pad = n => String(n).padStart(2, '0');
-        return `${h > 0 ? `${h}:${pad(m)}` : m}:${pad(s)}.${pad(cs)}`;
+        return `${m}:${pad(s)}.${pad(cs)}`;
     }
 
     _renderTimeline() {
@@ -490,12 +484,11 @@ export class RacePanel extends LitElement {
     }
 
     _formatTime(time) {
-        let h = Math.floor(time / 3600000);
-        let m = Math.floor((time % 3600000) / 60000);
-        let s = Math.floor((time % 60000) / 1000);
-        let ms = time % 1000;
-        ms = Math.floor(ms / 10);
-        return `${h < 10 ? "0" + h : h} : ${m < 10 ? "0" + m : m} : ${s < 10 ? "0" + s : s} : ${ms < 10 ? "0" + ms : ms < 100 ? "" + ms : ms}`;
+        const pad = n => String(n).padStart(2, '0');
+        const m = Math.floor(time / 60000);
+        const s = Math.floor((time % 60000) / 1000);
+        const cs = Math.floor((time % 1000) / 10);
+        return `${pad(m)} : ${pad(s)} : ${pad(cs)}`;
     }
 
     render() {
@@ -503,11 +496,10 @@ export class RacePanel extends LitElement {
             <div class="root">
                 <div class="header">
                     Distance: ${this.distance}
-                    <div class="current-pr">Current PR: ${this._formatTime(this.pr)}</div>
-                    <div class="projected-pace">Average pace: ${this._computePaceinMilesFromDistance(this.distance, this.pr)}</div>
+                    <div class="projected-pace">Pace to PR: ${this._computePaceinMilesFromDistance(this.distance, this.pr)}</div>
                 </div>
                 <div class="timer">
-                    <div class="rounded-time" id="elapsedTimer">00 : 00 : 00 : 00</div>
+                    <div class="rounded-time" id="elapsedTimer">00 : 00 : 00</div>
                     <div class="timer-buttons">
                         <sl-icon-button name="arrow-clockwise" @click="${this.resetRace}" disabled id="resetButton" label="reset"></sl-icon-button>
                         <sl-icon-button name="play-circle" @click="${this._startRace}" id="startButton" label="start"></sl-icon-button>
