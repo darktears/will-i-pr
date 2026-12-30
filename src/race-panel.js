@@ -127,14 +127,76 @@ export class RacePanel extends LitElement {
 
         .projected-time {
             width: 100%;
-            font-size: 1.3rem;
+            box-sizing: border-box;
+            padding: 8px 20px 0;
             display: flex;
             flex-direction: column;
-            align-items: center;
-            height: 10vh;
             border-top: solid 2px white;
             margin-top: 5px;
             margin-bottom: 5px;
+        }
+
+        .ahead {
+            --state-color: #069a17;
+        }
+
+        .behind {
+            --state-color: #c42b2b;
+        }
+
+        .projected-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 1.2rem;
+        }
+
+        .delta {
+            color: var(--state-color);
+        }
+
+        .timeline {
+            position: relative;
+            height: 8px;
+            margin: 16px 0 10px;
+            background: #333;
+            border-radius: 4px;
+        }
+
+        .timeline-delta {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            background: var(--state-color);
+        }
+
+        .timeline-pr {
+            position: absolute;
+            left: 50%;
+            top: -6px;
+            width: 2px;
+            height: 20px;
+            background: white;
+        }
+
+        .timeline-marker {
+            position: absolute;
+            top: 50%;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            border: 2px solid white;
+            background: var(--state-color);
+            transform: translate(-50%, -50%);
+        }
+
+        .timeline-labels {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            font-size: 0.9rem;
+        }
+
+        .timeline-labels span:last-child {
+            text-align: right;
         }
 
         .current-pr {
@@ -145,26 +207,6 @@ export class RacePanel extends LitElement {
         .projected-pace {
             color: var(--sl-color-green-600);
             font-size: 1.2rem;
-        }
-
-        .overall-ahead {
-            width: 100%;
-            font-size: 1.2rem;
-            text-align: center;
-        }
-
-        .projected-header {
-            margin-top: 5px;
-        }
-
-        .projected-legend {
-            width: 100%;
-            display: flex;
-            flex-direction: row;
-            justify-content: center;
-            align-items: center;
-            font-size: 1rem;
-            margin-top: 10px;
         }
 
         .split-header {
@@ -186,7 +228,8 @@ export class RacePanel extends LitElement {
         return { 
             distance: {type: Number, reflectToAttribute: true, attribute: true },
             pr: {type: Number, reflectToAttribute: true, attribute: true },
-            splits: {type: Array, reflectToAttribute: false, attribute: true }
+            splits: {type: Array, reflectToAttribute: false, attribute: true },
+            _projectedFinish: { state: true }
         };
     }
 
@@ -220,8 +263,6 @@ export class RacePanel extends LitElement {
         this._startButton = this.shadowRoot.querySelector('#startButton');
         this._resetButton = this.shadowRoot.querySelector('#resetButton');
         this._lapButton = this.shadowRoot.querySelector('#lapButton');
-        this._projectedTime = this.shadowRoot.querySelector('#projected-time');
-        this._overallAhead = this.shadowRoot.querySelector('#overall-ahead');
     }
 
     _distance;
@@ -245,6 +286,7 @@ export class RacePanel extends LitElement {
         this._timer = null;
         this._elapsedTime = 0;
         this._wakeLock = null;
+        this._projectedFinish = null;
     }
 
     _calculateNumberOfLaps() {
@@ -292,8 +334,7 @@ export class RacePanel extends LitElement {
         this._calculateNumberOfLaps();
         this._elapsedTimer.innerHTML = ` 00 : 00 : 00 : 00`;
         this._lapButton.disabled = true;
-        this._projectedTime.innerHTML = ` 00 : 00 : 00 : 00`;
-        this._overallAhead.innerHTML = `Ahead: 00 : 00 : 00 : 00`;
+        this._projectedFinish = null;
         this._startButton.name = "play-circle";
         this._startButton.label = "start";
         if (this._wakeLock) {
@@ -335,17 +376,41 @@ export class RacePanel extends LitElement {
                 lapScale = 400 / 200;
             }
         }
-        const projectedFinishTime = this._elapsedTime + this._splits[this._splits.length - 1] * lapScale * this._numberOfLapsLeft;
-        let projectedFinishTimeDisplay = this._formatTime(projectedFinishTime);
-        this._projectedTime.innerHTML = projectedFinishTimeDisplay;
-        const overallAhead = projectedFinishTime - this.pr;
-        if (overallAhead < 0) {
-            this._overallAhead.style.color = "#069a17";
-            this._overallAhead.innerHTML = 'Ahead: ' + this._formatTime(-overallAhead);
-        } else {
-            this._overallAhead.style.color = "#9a0606";
-            this._overallAhead.innerHTML = 'Behind: ' + this._formatTime(overallAhead);
-        }
+        this._projectedFinish = this._elapsedTime + this._splits[this._splits.length - 1] * lapScale * this._numberOfLapsLeft;
+    }
+
+    _formatShortTime(time) {
+        const h = Math.floor(time / 3600000);
+        const m = Math.floor((time % 3600000) / 60000);
+        const s = Math.floor((time % 60000) / 1000);
+        const cs = Math.floor((time % 1000) / 10);
+        const pad = n => String(n).padStart(2, '0');
+        return `${h > 0 ? `${h}:${pad(m)}` : m}:${pad(s)}.${pad(cs)}`;
+    }
+
+    _renderTimeline() {
+        const finish = this._projectedFinish;
+        const delta = finish === null ? 0 : finish - this.pr;
+        const state = delta < 0 ? 'ahead' : 'behind';
+        // The track spans +/-10% of the PR around the PR tick at its center.
+        const offset = this.pr > 0 ? Math.max(-1, Math.min(1, delta / (this.pr * 0.1))) : 0;
+        const markerLeft = 50 + offset * 50;
+        return html`
+            <div class="projected-row">
+                <span>Projected ${finish === null ? '--' : this._formatShortTime(finish)}</span>
+                ${finish === null ? '' : html`<span class="delta ${state}">${delta < 0 ? 'Ahead' : 'Behind'} ${this._formatShortTime(Math.abs(delta))}</span>`}
+            </div>
+            <div class="timeline ${state}">
+                <div class="timeline-delta" style="left: ${Math.min(50, markerLeft)}%; width: ${Math.abs(markerLeft - 50)}%"></div>
+                <div class="timeline-pr"></div>
+                ${finish === null ? '' : html`<div class="timeline-marker" style="left: ${markerLeft}%"></div>`}
+            </div>
+            <div class="timeline-labels">
+                <span>Ahead</span>
+                <span>PR ${this._formatShortTime(this.pr)}</span>
+                <span>Behind</span>
+            </div>
+        `;
     }
 
     _formatPace(paceMinutes, unit) {
@@ -410,11 +475,7 @@ export class RacePanel extends LitElement {
                     </div>
                 </div>
                 <div class="projected-time">
-                    <div class="projected-header">Projected Finish Time</div>
-                    <div id="projected-time" class="time">00 : 00 : 00 : 00</div>
-                    <div class="projected-legend">
-                        <div class="overall-ahead" id="overall-ahead">Ahead: 00 : 00 : 00 : 00</div>
-                    </div>
+                    ${this._renderTimeline()}
                 </div>
                 <div class="splits">
                     <div class="split-header">Splits</div>
