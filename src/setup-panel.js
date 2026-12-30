@@ -1,9 +1,12 @@
 import { LitElement, html, css } from 'lit';
 
-import '@shoelace-style/shoelace/dist/components/select/select.js';
+import '@shoelace-style/shoelace/dist/components/radio-group/radio-group.js';
 import '@shoelace-style/shoelace/dist/components/button/button.js';
-import '@shoelace-style/shoelace/dist/components/option/option.js';
+import '@shoelace-style/shoelace/dist/components/radio-button/radio-button.js';
 import '@shoelace-style/shoelace/dist/components/input/input.js';
+
+const DISTANCES = ['800', '1500', '1600', '3000', '3200'];
+const STORAGE_KEY = 'will-i-pr:setup';
 
 export class SetupPanel extends LitElement {
     static styles = css`
@@ -56,27 +59,51 @@ export class SetupPanel extends LitElement {
             width: 90%;
         }
 
-        #distance {
-            width: 90%;
+        .column {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .time-inputs {
+            align-items: flex-end;
+        }
+
+        .time-separator {
+            font-size: 2rem;
+            padding-bottom: 6px;
+        }
+
+        sl-radio-group {
+            width: 100%;
         }
 
         sl-input {
-            width: 30%;
+            width: 35%;
             margin: 2px;
         }
 
+        sl-input::part(input) {
+            font-size: 1.5rem;
+            text-align: center;
+        }
+
+        .error {
+            color: var(--sl-color-red-400);
+            margin: 0 10px 10px;
+        }
+
         sl-button {
-            margin-left: 5px;
-            margin-right: 5px;
+            width: 90%;
+            margin-left: 10px;
+            margin-right: 10px;
         }
     `;
-
-    _nextButton;
 
     static get properties() {
         return {
             distance: {type: Number, reflectToAttribute: true, attribute: true },
             pr: {type: Number, reflectToAttribute: true, attribute: true },
+            _error: { state: true },
         };
     }
 
@@ -97,39 +124,81 @@ export class SetupPanel extends LitElement {
     get pr() { return this._pr; }
 
     firstUpdated() {
-        this._nextButton = this.shadowRoot.querySelector('sl-button');
-        this._hoursPR = this.shadowRoot.querySelector('#hours-pr');
-        this._minutesPR = this.shadowRoot.querySelector('#minutes-pr');
-        this._secondsPR = this.shadowRoot.querySelector('#seconds-pr');
-        this._distanceSelect = this.shadowRoot.querySelector('#distance');
+        this._distanceGroup = this.shadowRoot.querySelector('#distance');
+        this._minutesInput = this.shadowRoot.querySelector('#minutes-pr');
+        this._secondsInput = this.shadowRoot.querySelector('#seconds-pr');
     }
 
     constructor() {
         super();
         this._distance = 0;
         this._pr = 0;
+        this._error = '';
+        this._saved = this._loadSaved();
     }
 
-    connectedCallback() {
-        super.connectedCallback();
+    _loadSaved() {
+        const saved = { distance: '1600', minutes: '5', seconds: '29' };
+        try {
+            Object.assign(saved, JSON.parse(localStorage.getItem(STORAGE_KEY)));
+        } catch {
+            // Storage unavailable or corrupt; fall back to defaults.
+        }
+        if (!DISTANCES.includes(saved.distance)) {
+            saved.distance = '1600';
+        }
+        return saved;
+    }
+
+    _onTimeInput(event) {
+        this._error = '';
+        // Two digits is a complete minutes value, so move on to seconds.
+        if (event.target === this._minutesInput && event.target.value.length >= 2) {
+            this._secondsInput.focus();
+        }
+    }
+
+    _onTimeKeydown(event) {
+        if (event.key !== 'Enter') {
+            return;
+        }
+        if (event.target === this._minutesInput) {
+            this._secondsInput.focus();
+        } else {
+            this._moveToRace();
+        }
     }
 
     _moveToRace() {
-        if (this._minutesPR.value > 60) {
+        const distance = this._distanceGroup.value;
+        const minutes = Number(this._minutesInput.value);
+        const seconds = Number(this._secondsInput.value);
+
+        if (!Number.isInteger(minutes) || !Number.isInteger(seconds) ||
+            minutes < 0 || minutes >= 60 || seconds < 0 || seconds >= 60) {
+            this._error = 'Enter minutes and seconds between 0 and 59.';
             return;
         }
 
-        if (this._secondsPR.value > 60) {
+        if (minutes === 0 && seconds === 0) {
+            this._error = 'Enter a PR time greater than zero.';
             return;
         }
 
-        if (this._distanceSelect.value === '') {
-            return;
+        this._error = '';
+        try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                distance,
+                minutes: String(minutes),
+                seconds: String(seconds),
+            }));
+        } catch {
+            // Persisting the last choice is optional.
         }
 
         this.shadowRoot.host.style.display = "none";
-        this.distance = this._distanceSelect.value;
-        this.pr = this._calculatePRinMilliseconds(this._hoursPR.value, this._minutesPR.value, this._secondsPR.value);
+        this.distance = distance;
+        this.pr = this._calculatePRinMilliseconds(minutes, seconds);
         let event = new CustomEvent('distance-changed', {
             detail: { message: 'distance changed', distance: this.distance },
             bubbles: true,
@@ -142,33 +211,38 @@ export class SetupPanel extends LitElement {
         this.dispatchEvent(event);
     }
 
-    _calculatePRinMilliseconds(hours, minutes, seconds) {
-        return (Number(hours) * 3600 + Number(minutes) * 60 + Number(seconds)) * 1000;
+    _calculatePRinMilliseconds(minutes, seconds) {
+        return (minutes * 60 + seconds) * 1000;
     }
 
     render() {
         return html`
             <div class="root">
                 <div class="content">
-                    <div class="content-item">
-                        <div class="pr-panel-title">Select Distance:</div>
-                        <sl-select id="distance" placeholder="Select one" size="large" value="1600">
-                            <sl-option value="800">800m</sl-option>
-                            <sl-option value="1500">1500m</sl-option>
-                            <sl-option value="1600">1600m</sl-option>
-                            <sl-option value="3000">3000m</sl-option>
-                            <sl-option value="3200">3200m</sl-option>
-                        </sl-select>
+                    <div class="content-item column">
+                        <div class="pr-panel-title">Select Distance (m):</div>
+                        <sl-radio-group id="distance" value="${this._saved.distance}">
+                            ${DISTANCES.map(d => html`<sl-radio-button value="${d}">${d}</sl-radio-button>`)}
+                        </sl-radio-group>
                     </div>
                     <div class="content-item">
                         <div class="pr-panel-title"> What's your PR target?</div>
                     </div>
-                    <div class="content-item">
-                        <sl-input id="hours-pr" type="number" label="Hours" value="0"></sl-input>
-                        <sl-input id="minutes-pr" type="number" label="Minutes" value="5"></sl-input>
-                        <sl-input id="seconds-pr" type="number" label="Seconds"value="29"></sl-input>
+                    <div class="content-item time-inputs">
+                        <sl-input id="minutes-pr" label="Minutes" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2"
+                            value="${this._saved.minutes}"
+                            @sl-focus="${e => e.target.select()}"
+                            @sl-input="${this._onTimeInput}"
+                            @keydown="${this._onTimeKeydown}"></sl-input>
+                        <span class="time-separator">:</span>
+                        <sl-input id="seconds-pr" label="Seconds" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2"
+                            value="${this._saved.seconds}"
+                            @sl-focus="${e => e.target.select()}"
+                            @sl-input="${this._onTimeInput}"
+                            @keydown="${this._onTimeKeydown}"></sl-input>
                     </div>
-                    <sl-button variant="primary" @click="${this._moveToRace}">Next</sl-button>
+                    ${this._error ? html`<div class="error" role="alert">${this._error}</div>` : ''}
+                    <sl-button variant="primary" size="large" @click="${this._moveToRace}">Next</sl-button>
                 </div>
             </div>
         `;
