@@ -31,17 +31,38 @@ export class RacePanel extends LitElement {
         }
 
         .split {
-            margin-top: 5px;
-            flex-basis: min-content;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 6px 2px;
+            border: solid 1px var(--state-color);
+            border-radius: 12px;
+            background: color-mix(in srgb, var(--state-color) 20%, transparent);
+            font-size: 0.85rem;
+        }
+
+        .split-lap {
+            opacity: 0.7;
+        }
+
+        .split-time {
+            font-size: 1.1rem;
+            font-weight: bold;
+        }
+
+        .split-delta {
+            color: var(--state-color-light);
         }
 
         .splits {
+            box-sizing: border-box;
             width: 100vw;
             min-height: 20vh;
             border-top: solid 2px white;
             padding-left: 5px;
             padding-right: 5px;
-            overflow-y: scroll;
+            overflow-x: hidden;
+            overflow-y: auto;
         }
 
         .timer {
@@ -138,10 +159,12 @@ export class RacePanel extends LitElement {
 
         .ahead {
             --state-color: #069a17;
+            --state-color-light: var(--sl-color-green-400);
         }
 
         .behind {
             --state-color: #c42b2b;
+            --state-color-light: var(--sl-color-red-400);
         }
 
         .projected-row {
@@ -213,14 +236,14 @@ export class RacePanel extends LitElement {
             font-size: 1.5rem;
             margin-top: 10px;
             margin-bottom: 10px;
-            height: 10%;
         }
 
         .split-list {
             width: 100%;
-            height: 20vh;
-            display: flex;
-            flex-direction: column;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(78px, 1fr));
+            gap: 8px;
+            padding-bottom: 8px;
         }
     `;
 
@@ -421,21 +444,38 @@ export class RacePanel extends LitElement {
         return `${minutes}:${seconds < 10 ? '0' : ''}${seconds} ${unit}`;
     }
 
+    // Meters covered by a split; 1500m and 3000m start on a partial first lap.
+    _splitMeters(splitIndex) {
+        if (splitIndex === 0) {
+            if (this._distance === '1500') return 300;
+            if (this._distance === '3000') return 200;
+        }
+        return 400;
+    }
+
     _computePaceinMiles(splitIndex) {
         const split = this._splits[splitIndex];
-        let distanceMiles;
-        if (this._distance === '1500' && splitIndex === 0) {
-            // 1 mile is approximately 1609.344 meters
-            distanceMiles = 300 / 1609.344;
-        } else if (this._distance === '3000' && splitIndex === 0) {
-            distanceMiles = 200 / 1609.344;
-        } else {
-            distanceMiles = 400 / 1609.344;
-        }
+        // 1 mile is approximately 1609.344 meters
+        const distanceMiles = this._splitMeters(splitIndex) / 1609.344;
         // Convert milliseconds to minutes
         const timeMin = split / (1000 * 60);
 
-        return this._formatPace(timeMin / distanceMiles, 'min/mile');
+        return this._formatPace(timeMin / distanceMiles, '/mi');
+    }
+
+    _renderSplit(time, index) {
+        // Ahead or behind the time that holding the PR pace would give over this split.
+        const target = this.pr * this._splitMeters(index) / Number(this.distance);
+        const delta = time - target;
+        const state = delta <= 0 ? 'ahead' : 'behind';
+        return html`
+            <div class="split ${state}">
+                <div class="split-lap">${index + 1}</div>
+                <div class="split-time">${this._formatShortTime(time)}</div>
+                <div>${this._computePaceinMiles(index)}</div>
+                <div class="split-delta">${delta === 0 ? '' : delta < 0 ? '-' : '+'}${this._formatShortTime(Math.abs(delta))}</div>
+            </div>
+        `;
     }
 
     _computePaceinMilesFromDistance(distance, time) {
@@ -480,9 +520,7 @@ export class RacePanel extends LitElement {
                 <div class="splits">
                     <div class="split-header">Splits</div>
                     <div class="split-list">
-                        ${this.splits.map((time, i) => html`
-                            <div class="split">${++i} - ${this._formatTime(time)} - ${this._computePaceinMiles(--i)}</div>
-                        `)}
+                        ${this.splits.map((time, i) => this._renderSplit(time, i))}
                     </div>
                 </div>
             </div>

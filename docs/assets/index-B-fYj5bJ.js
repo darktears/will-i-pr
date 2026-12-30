@@ -2084,17 +2084,38 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
         }
 
         .split {
-            margin-top: 5px;
-            flex-basis: min-content;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 6px 2px;
+            border: solid 1px var(--state-color);
+            border-radius: 12px;
+            background: color-mix(in srgb, var(--state-color) 20%, transparent);
+            font-size: 0.85rem;
+        }
+
+        .split-lap {
+            opacity: 0.7;
+        }
+
+        .split-time {
+            font-size: 1.1rem;
+            font-weight: bold;
+        }
+
+        .split-delta {
+            color: var(--state-color-light);
         }
 
         .splits {
+            box-sizing: border-box;
             width: 100vw;
             min-height: 20vh;
             border-top: solid 2px white;
             padding-left: 5px;
             padding-right: 5px;
-            overflow-y: scroll;
+            overflow-x: hidden;
+            overflow-y: auto;
         }
 
         .timer {
@@ -2191,10 +2212,12 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
 
         .ahead {
             --state-color: #069a17;
+            --state-color-light: var(--sl-color-green-400);
         }
 
         .behind {
             --state-color: #c42b2b;
+            --state-color-light: var(--sl-color-red-400);
         }
 
         .projected-row {
@@ -2266,14 +2289,14 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
             font-size: 1.5rem;
             margin-top: 10px;
             margin-bottom: 10px;
-            height: 10%;
         }
 
         .split-list {
             width: 100%;
-            height: 20vh;
-            display: flex;
-            flex-direction: column;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(78px, 1fr));
+            gap: 8px;
+            padding-bottom: 8px;
         }
     `;static get properties(){return{distance:{type:Number,reflectToAttribute:!0,attribute:!0},pr:{type:Number,reflectToAttribute:!0,attribute:!0},splits:{type:Array,reflectToAttribute:!1,attribute:!0},_projectedFinish:{state:!0}}}set distance(e){let t=this._distance;this._distance=e,this._calculateNumberOfLaps(),this.requestUpdate(`distance`,t)}get distance(){return this._distance}set pr(e){let t=this._pr;this._pr=e,this.requestUpdate(`pr`,t)}get pr(){return this._pr}set splits(e){let t=this._splits;this._splits=e,this.requestUpdate(`splits`,t)}get splits(){return this._splits}firstUpdated(){this._elapsedTimer=this.shadowRoot.querySelector(`#elapsedTimer`),this._startButton=this.shadowRoot.querySelector(`#startButton`),this._resetButton=this.shadowRoot.querySelector(`#resetButton`),this._lapButton=this.shadowRoot.querySelector(`#lapButton`)}_distance;_pr;_numberOfLapsLeft;_timer;_elapsedTimer;_startButton;_resetButton;_lapButton;_splits=[];_elapsedTime;_startedAt=0;_wakeLock;constructor(){super(),this._distance=0,this._pr=0,this._numberOfLapsLeft=0,this._timer=null,this._elapsedTime=0,this._wakeLock=null,this._projectedFinish=null}_calculateNumberOfLaps(){this._numberOfLapsLeft=Math.ceil(this.distance/400)}async _startRace(){if(this._timer!=null)this._syncElapsedTime(),clearInterval(this._timer),this._timer=null,this._startButton.name=`play-circle`,this._startButton.label=`start`,this._lapButton.disabled=!0,this._wakeLock&&this._wakeLock.release().then(()=>{this._wakeLock=null});else if(this._startedAt=performance.now()-this._elapsedTime,this._timer=setInterval(()=>this._updateTimerDisplay(),10),this._startButton.name=`pause-circle`,this._startButton.label=`pause`,this._resetButton.disabled=!1,this._lapButton.disabled=!1,`wakeLock`in navigator&&this._wakeLock===null)try{this._wakeLock=await navigator.wakeLock.request(`screen`)}catch(e){console.log(`Error while trying to request Wake Lock : `+e)}}resetRace(){clearInterval(this._timer),this._timer=null,this._elapsedTime=0,this.splits=[],this._calculateNumberOfLaps(),this._elapsedTimer.innerHTML=` 00 : 00 : 00 : 00`,this._lapButton.disabled=!0,this._projectedFinish=null,this._startButton.name=`play-circle`,this._startButton.label=`start`,this._wakeLock&&this._wakeLock.release().then(()=>{this._wakeLock=null})}_syncElapsedTime(){this._elapsedTime=Math.round(performance.now()-this._startedAt)}_updateTimerDisplay(){this._syncElapsedTime(),this._elapsedTimer.innerHTML=this._formatTime(this._elapsedTime)}_lap(){this._syncElapsedTime();let e=this._splits.reduce((e,t)=>e+t,0);this.splits=[...this._splits,this._elapsedTime-e],this._numberOfLapsLeft--,this._calculateProjectedFinishTime(),this._numberOfLapsLeft===0&&(this._lapButton.disabled=!0,this._startRace())}_calculateProjectedFinishTime(){let e=1;this._splits.length===1&&(this._distance===`1500`?e=400/300:this._distance===`3000`&&(e=2)),this._projectedFinish=this._elapsedTime+this._splits[this._splits.length-1]*e*this._numberOfLapsLeft}_formatShortTime(e){let t=Math.floor(e/36e5),n=Math.floor(e%36e5/6e4),r=Math.floor(e%6e4/1e3),i=Math.floor(e%1e3/10),a=e=>String(e).padStart(2,`0`);return`${t>0?`${t}:${a(n)}`:n}:${a(r)}.${a(i)}`}_renderTimeline(){let e=this._projectedFinish,t=e===null?0:e-this.pr,n=t<0?`ahead`:`behind`,r=50+(this.pr>0?Math.max(-1,Math.min(1,t/(this.pr*.1))):0)*50;return v`
             <div class="projected-row">
@@ -2290,7 +2313,14 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
                 <span>PR ${this._formatShortTime(this.pr)}</span>
                 <span>Behind</span>
             </div>
-        `}_formatPace(e,t){let n=Math.round(e*60),r=Math.floor(n/60),i=n%60;return`${r}:${i<10?`0`:``}${i} ${t}`}_computePaceinMiles(e){let t=this._splits[e],n;n=this._distance===`1500`&&e===0?300/1609.344:this._distance===`3000`&&e===0?200/1609.344:400/1609.344;let r=t/6e4;return this._formatPace(r/n,`min/mile`)}_computePaceinMilesFromDistance(e,t){if(e===0||t===0)return`00:00 min/mile`;let n=Number(e)/1609.344,r=t/6e4;return this._formatPace(r/n,`min/mile`)}_formatTime(e){let t=Math.floor(e/36e5),n=Math.floor(e%36e5/6e4),r=Math.floor(e%6e4/1e3),i=e%1e3;return i=Math.floor(i/10),`${t<10?`0`+t:t} : ${n<10?`0`+n:n} : ${r<10?`0`+r:r} : ${i<10?`0`+i:i<100?``+i:i}`}render(){return v`
+        `}_formatPace(e,t){let n=Math.round(e*60),r=Math.floor(n/60),i=n%60;return`${r}:${i<10?`0`:``}${i} ${t}`}_splitMeters(e){if(e===0){if(this._distance===`1500`)return 300;if(this._distance===`3000`)return 200}return 400}_computePaceinMiles(e){let t=this._splits[e],n=this._splitMeters(e)/1609.344,r=t/6e4;return this._formatPace(r/n,`/mi`)}_renderSplit(e,t){let n=e-this.pr*this._splitMeters(t)/Number(this.distance);return v`
+            <div class="split ${n<=0?`ahead`:`behind`}">
+                <div class="split-lap">${t+1}</div>
+                <div class="split-time">${this._formatShortTime(e)}</div>
+                <div>${this._computePaceinMiles(t)}</div>
+                <div class="split-delta">${n===0?``:n<0?`-`:`+`}${this._formatShortTime(Math.abs(n))}</div>
+            </div>
+        `}_computePaceinMilesFromDistance(e,t){if(e===0||t===0)return`00:00 min/mile`;let n=Number(e)/1609.344,r=t/6e4;return this._formatPace(r/n,`min/mile`)}_formatTime(e){let t=Math.floor(e/36e5),n=Math.floor(e%36e5/6e4),r=Math.floor(e%6e4/1e3),i=e%1e3;return i=Math.floor(i/10),`${t<10?`0`+t:t} : ${n<10?`0`+n:n} : ${r<10?`0`+r:r} : ${i<10?`0`+i:i<100?``+i:i}`}render(){return v`
             <div class="root">
                 <div class="header">
                     Distance: ${this.distance}
@@ -2311,9 +2341,7 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
                 <div class="splits">
                     <div class="split-header">Splits</div>
                     <div class="split-list">
-                        ${this.splits.map((e,t)=>v`
-                            <div class="split">${++t} - ${this._formatTime(e)} - ${this._computePaceinMiles(--t)}</div>
-                        `)}
+                        ${this.splits.map((e,t)=>this._renderSplit(e,t))}
                     </div>
                 </div>
             </div>
