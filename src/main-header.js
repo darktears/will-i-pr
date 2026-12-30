@@ -20,7 +20,7 @@ static styles = css`
     }
 
     .root {
-        background-color: var(--sl-color-green-400);
+        background-color: var(--theme-color);
         font-size: 1.5rem;
         text-align: center;
         font-style: italic;

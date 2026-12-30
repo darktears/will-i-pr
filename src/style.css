@@ -1,3 +1,7 @@
+:root {
+  --theme-color: rgb(0, 128, 128);
+}
+
 html,
 body {
   padding: 0;

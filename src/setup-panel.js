@@ -20,19 +20,19 @@ export class SetupPanel extends LitElement {
             background-color: black;
             width: 100%;
             height: 100%;
-            --sl-color-primary-50: var(--sl-color-green-50);
-            --sl-color-primary-100: var(--sl-color-green-100);
-            --sl-color-primary-200: var(--sl-color-green-200);
-            --sl-color-primary-300: var(--sl-color-green-300);
-            --sl-color-primary-400: var(--sl-color-green-400);
-            --sl-color-primary-500: var(--sl-color-green-500);
-            --sl-color-primary-600: var(--sl-color-green-600);
-            --sl-color-primary-700: var(--sl-color-green-700);
-            --sl-color-primary-800: var(--sl-color-green-800);
-            --sl-color-primary-900: var(--sl-color-green-900);
-            --sl-color-primary-950: var(--sl-color-green-950);
-            --sl-input-focus-ring-color: hsl(141.1 64.9% 43% / 40%);
-            --sl-input-border-color-focus: var(--sl-color-green-600);
+            --sl-color-primary-50: var(--sl-color-teal-50);
+            --sl-color-primary-100: var(--sl-color-teal-100);
+            --sl-color-primary-200: var(--sl-color-teal-200);
+            --sl-color-primary-300: var(--sl-color-teal-300);
+            --sl-color-primary-400: var(--sl-color-teal-400);
+            --sl-color-primary-500: var(--sl-color-teal-500);
+            --sl-color-primary-600: var(--theme-color);
+            --sl-color-primary-700: var(--sl-color-teal-700);
+            --sl-color-primary-800: var(--sl-color-teal-800);
+            --sl-color-primary-900: var(--sl-color-teal-900);
+            --sl-color-primary-950: var(--sl-color-teal-950);
+            --sl-input-focus-ring-color: color-mix(in srgb, var(--theme-color) 40%, transparent);
+            --sl-input-border-color-focus: var(--theme-color);
         }
 
         .content {

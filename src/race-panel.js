@@ -76,7 +76,7 @@ export class RacePanel extends LitElement {
         }
 
         .rounded-time {
-            border: solid 4px var(--sl-color-green-500);
+            border: solid 4px var(--theme-color);
             border-radius: 50%;
             width: 300px;
             height: 300px;
@@ -96,8 +96,8 @@ export class RacePanel extends LitElement {
 
         #startButton {
             touch-action: manipulation;
-            background-color: var(--sl-color-green-500);
-            border: solid 1px var(--sl-color-green-200);
+            background-color: var(--theme-color);
+            border: solid 1px var(--sl-color-teal-300);
             color: white;
             border-radius: 10px;
             width: 50%;
@@ -109,8 +109,8 @@ export class RacePanel extends LitElement {
 
         #lapButton {
             touch-action: manipulation;
-            background-color: var(--sl-color-teal-500);
-            border: solid 1px var(--sl-color-teal-200);
+            background-color: var(--sl-color-neutral-300);
+            border: solid 1px var(--theme-color);
             color: white;
             border-radius: 10px;
             width: 25%;
@@ -223,7 +223,7 @@ export class RacePanel extends LitElement {
         }
 
         .projected-pace {
-            color: var(--sl-color-green-600);
+            color: var(--sl-color-teal-400);
             font-size: 1.2rem;
         }
 
