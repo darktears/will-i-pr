@@ -81,7 +81,7 @@ render() {
     <div class="root">
         <sl-icon-button name="arrow-left-square" label="Back" ?disabled=${this.isMainScreen}
             @click="${this._backClicked}"></sl-icon-button>
-        <div class="header">Will I PR?</div>
+        <div class="header">PR Chaser</div>
     </div>
     `;
 }

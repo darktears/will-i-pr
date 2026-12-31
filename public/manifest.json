@@ -1,6 +1,6 @@
 {
-  "name": "Will I PR?",
-  "short_name": "Will I PR?",
+  "name": "PR Chaser",
+  "short_name": "PR Chaser",
   "theme_color": "rgb(0, 128, 128)",
   "background_color": "#000000",
   "display": "standalone",

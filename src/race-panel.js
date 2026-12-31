@@ -1,4 +1,6 @@
 import { LitElement, html, css, svg } from 'lit';
+import { unsafeSVG } from 'lit/directives/unsafe-svg.js';
+import { LOGO_VIEWBOX, logoShapes } from './logo.js';
 
 import '@shoelace-style/shoelace/dist/components/button/button.js';
 import '@shoelace-style/shoelace/dist/components/icon/icon.js';
@@ -317,6 +319,111 @@ export class RacePanel extends LitElement {
             gap: 8px;
             padding-bottom: 8px;
         }
+
+        .results {
+            --sl-color-primary-500: var(--sl-color-teal-500);
+            --sl-color-primary-600: var(--theme-color);
+            --sl-color-primary-700: var(--sl-color-teal-700);
+            position: fixed;
+            inset: 0;
+            z-index: 20;
+            overflow-y: auto;
+            box-sizing: border-box;
+            padding: 16px;
+            background: black;
+            display: flex;
+            justify-content: center;
+        }
+
+        .results-card {
+            width: 100%;
+            max-width: 420px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .results-logo {
+            width: 120px;
+        }
+
+        .results-distance {
+            color: #9ca3af;
+            font-size: 1.1rem;
+        }
+
+        .results-time {
+            font-size: 3.4rem;
+            font-weight: bold;
+            line-height: 1.1;
+        }
+
+        .results-verdict {
+            color: var(--state-color-light);
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+        }
+
+        .results-table {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .results-row {
+            display: grid;
+            grid-template-columns: 3.2rem 1fr 1fr 1fr;
+            align-items: center;
+            text-align: center;
+            padding: 8px 4px;
+            border-radius: 10px;
+            font-size: 0.95rem;
+        }
+
+        .results-row.ahead,
+        .results-row.behind {
+            border: solid 1px var(--state-color);
+            background: color-mix(in srgb, var(--state-color) 20%, transparent);
+        }
+
+        .results-row.ahead span:last-child,
+        .results-row.behind span:last-child {
+            color: var(--state-color-light);
+        }
+
+        .results-head {
+            color: #9ca3af;
+            font-size: 0.8rem;
+            padding-top: 0;
+            padding-bottom: 0;
+        }
+
+        .results-total {
+            font-weight: bold;
+            margin-top: 6px;
+        }
+
+        .results-actions {
+            position: sticky;
+            bottom: 0;
+            width: 100%;
+            display: flex;
+            gap: 12px;
+            padding: 12px 0;
+            background: black;
+        }
+
+        .results-actions sl-button {
+            flex: 1;
+        }
+
+        .results-actions sl-button[variant="primary"]::part(base) {
+            background-color: var(--theme-color);
+            border-color: var(--theme-color);
+            color: white;
+        }
     `;
 
     static get properties() {
@@ -324,7 +431,8 @@ export class RacePanel extends LitElement {
             distance: {type: Number, reflectToAttribute: true, attribute: true },
             pr: {type: Number, reflectToAttribute: true, attribute: true },
             splits: {type: Array, reflectToAttribute: false, attribute: true },
-            _projectedFinish: { state: true }
+            _projectedFinish: { state: true },
+            _finished: { state: true }
         };
     }
 
@@ -387,6 +495,7 @@ export class RacePanel extends LitElement {
         this._elapsedTime = 0;
         this._wakeLock = null;
         this._projectedFinish = null;
+        this._finished = false;
     }
 
     _calculateNumberOfLaps() {
@@ -437,6 +546,7 @@ export class RacePanel extends LitElement {
         this._elapsedTimer.innerHTML = ` 00 : 00 : 00`;
         this._lapButton.disabled = true;
         this._projectedFinish = null;
+        this._finished = false;
         this._startButton.name = "play-circle";
         this._startButton.label = "start";
         if (this._wakeLock) {
@@ -487,6 +597,7 @@ export class RacePanel extends LitElement {
         if (this._numberOfLapsLeft === 0) {
             this._lapButton.disabled = true;
             this._startRace();
+            this._finished = true;
         } 
     }
 
@@ -573,9 +684,183 @@ export class RacePanel extends LitElement {
                 <div class="split-lap">${index + 1}</div>
                 <div class="split-time">${this._formatShortTime(time)}</div>
                 <div>${this._computePaceinMiles(index)}</div>
-                <div class="split-delta">${delta === 0 ? '' : delta < 0 ? '-' : '+'}${this._formatShortTime(Math.abs(delta))}</div>
+                <div class="split-delta">${this._signedTime(delta)}</div>
             </div>
         `;
+    }
+
+    _signedTime(delta) {
+        return `${delta === 0 ? '' : delta < 0 ? '-' : '+'}${this._formatShortTime(Math.abs(delta))}`;
+    }
+
+    _resultSummary() {
+        const distance = Number(this.distance);
+        const total = this._splits.reduce((sum, split) => sum + split, 0);
+        const rows = this._splits.map((time, i) => ({
+            lap: i + 1,
+            time,
+            pace: this._computePaceinMiles(i),
+            // Ahead or behind holding the PR pace over this split.
+            delta: time - this.pr * this._splitMeters(i) / distance,
+        }));
+        const totalPace = this._formatPace(total / 60000 / (distance / 1609.344), '/mi');
+        return { distance, total, totalPace, delta: total - this.pr, rows };
+    }
+
+    _verdict(summary) {
+        if (summary.delta < 0) {
+            return `New PR! ${this._formatShortTime(-summary.delta)} faster`;
+        }
+        return summary.delta === 0 ? 'Matched your PR' : `${this._formatShortTime(summary.delta)} behind PR`;
+    }
+
+    _closeResults() {
+        this._finished = false;
+    }
+
+    _renderResults() {
+        const summary = this._resultSummary();
+        const state = summary.delta <= 0 ? 'ahead' : 'behind';
+        return html`
+            <div class="results">
+                <div class="results-card">
+                    <svg class="results-logo" viewBox="${LOGO_VIEWBOX}" aria-hidden="true">${unsafeSVG(logoShapes('var(--theme-color)', false))}</svg>
+                    <div class="results-distance">${summary.distance} m</div>
+                    <div class="results-time">${this._formatShortTime(summary.total)}</div>
+                    <div class="results-verdict ${state}">${this._verdict(summary)}</div>
+                    <div class="results-table">
+                        <div class="results-row results-head"><span>Lap</span><span>Split</span><span>Pace</span><span>+/-</span></div>
+                        ${summary.rows.map(row => html`
+                            <div class="results-row ${row.delta <= 0 ? 'ahead' : 'behind'}">
+                                <span>${row.lap}</span><span>${this._formatShortTime(row.time)}</span><span>${row.pace}</span><span>${this._signedTime(row.delta)}</span>
+                            </div>
+                        `)}
+                        <div class="results-row results-total ${state}">
+                            <span>Total</span><span>${this._formatShortTime(summary.total)}</span><span>${summary.totalPace}</span><span>${this._signedTime(summary.delta)}</span>
+                        </div>
+                    </div>
+                    <div class="results-actions">
+                        <sl-button variant="primary" size="large" @click="${this._share}">Share</sl-button>
+                        <sl-button size="large" @click="${this._closeResults}">Close</sl-button>
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+
+    async _share() {
+        const summary = this._resultSummary();
+        const blob = await this._renderShareImage(summary);
+        const fileName = `pr-chaser-${summary.distance}m.png`;
+        const file = new File([blob], fileName, { type: 'image/png' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            try {
+                await navigator.share({
+                    files: [file],
+                    title: 'PR Chaser',
+                    text: `${summary.distance} m in ${this._formatShortTime(summary.total)} - ${this._verdict(summary)}`,
+                });
+            } catch (err) {
+                if (err.name !== 'AbortError') {
+                    this._download(blob, fileName);
+                }
+            }
+            return;
+        }
+        this._download(blob, fileName);
+    }
+
+    _download(blob, fileName) {
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = fileName;
+        link.click();
+        URL.revokeObjectURL(url);
+    }
+
+    _loadImage(src) {
+        return new Promise((resolve, reject) => {
+            const image = new Image();
+            image.onload = () => resolve(image);
+            image.onerror = reject;
+            image.src = src;
+        });
+    }
+
+    // Draws the results as a portrait image for sharing.
+    async _renderShareImage(summary) {
+        const WIDTH = 1080;
+        const ROW = 84;
+        const TABLE_TOP = 830;
+        const height = TABLE_TOP + (summary.rows.length + 1) * ROW + 190;
+        const canvas = document.createElement('canvas');
+        canvas.width = WIDTH;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        const font = (size, weight = 'normal') => `${weight} ${size}px Roboto, system-ui, sans-serif`;
+        await document.fonts.ready;
+
+        ctx.fillStyle = '#000';
+        ctx.fillRect(0, 0, WIDTH, height);
+
+        const logoSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${LOGO_VIEWBOX}" width="416" height="300">${logoShapes('#008080')}</svg>`;
+        const logo = await this._loadImage(`data:image/svg+xml;charset=utf-8,${encodeURIComponent(logoSvg)}`);
+        ctx.drawImage(logo, (WIDTH - 520) / 2, 40, 520, 375);
+
+        const aheadLight = '#4ade80';
+        const behindLight = '#f87171';
+        const lightFor = delta => (delta <= 0 ? aheadLight : behindLight);
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = '#9ca3af';
+        ctx.font = font(48);
+        ctx.fillText(`${summary.distance} m`, WIDTH / 2, 470);
+        ctx.fillStyle = '#fff';
+        ctx.font = font(180, 'bold');
+        ctx.fillText(this._formatShortTime(summary.total), WIDTH / 2, 600);
+        ctx.fillStyle = lightFor(summary.delta);
+        ctx.font = font(56);
+        ctx.fillText(this._verdict(summary), WIDTH / 2, 720);
+
+        const columns = [110, 340, 650, 915];
+        ctx.fillStyle = '#9ca3af';
+        ctx.font = font(34);
+        ['Lap', 'Split', 'Pace', '+/-'].forEach((label, i) => ctx.fillText(label, columns[i], TABLE_TOP - 40));
+
+        const drawRow = (y, cells, delta, bold) => {
+            const ahead = delta <= 0;
+            ctx.beginPath();
+            if (ctx.roundRect) {
+                ctx.roundRect(40, y, WIDTH - 80, ROW - 12, 20);
+            } else {
+                ctx.rect(40, y, WIDTH - 80, ROW - 12);
+            }
+            ctx.fillStyle = ahead ? 'rgba(6, 154, 23, 0.22)' : 'rgba(196, 43, 43, 0.22)';
+            ctx.fill();
+            ctx.lineWidth = 2;
+            ctx.strokeStyle = ahead ? '#069a17' : '#c42b2b';
+            ctx.stroke();
+            cells.forEach((cell, i) => {
+                ctx.fillStyle = i === 3 ? lightFor(delta) : '#fff';
+                ctx.font = font(i === 1 ? 40 : 36, bold || i === 1 ? 'bold' : 'normal');
+                ctx.fillText(cell, columns[i], y + (ROW - 12) / 2);
+            });
+        };
+
+        summary.rows.forEach((row, i) => {
+            drawRow(TABLE_TOP + i * ROW, [String(row.lap), this._formatShortTime(row.time), row.pace, this._signedTime(row.delta)], row.delta, false);
+        });
+        const totalY = TABLE_TOP + summary.rows.length * ROW + 10;
+        ctx.fillStyle = '#fff';
+        ctx.fillRect(40, totalY - 14, WIDTH - 80, 3);
+        drawRow(totalY, ['Total', this._formatShortTime(summary.total), summary.totalPace, this._signedTime(summary.delta)], summary.delta, true);
+
+        ctx.fillStyle = '#14b8a6';
+        ctx.font = font(48, 'bold');
+        ctx.fillText('PR Chaser', WIDTH / 2, height - 80);
+
+        return new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
     }
 
     _computePaceinMilesFromDistance(distance, time) {
@@ -643,6 +928,7 @@ export class RacePanel extends LitElement {
                         ${this.splits.map((time, i) => this._renderSplit(time, i))}
                     </div>
                 </div>
+                ${this._finished ? this._renderResults() : ''}
             </div>
         `;
     }

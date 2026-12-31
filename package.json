@@ -1,5 +1,5 @@
 {
-  "name": "Will-I-PR",
+  "name": "pr-chaser",
   "version": "1.0.0",
   "description": "Know if you're going to PR.",
   "main": "src/main-application.js",
