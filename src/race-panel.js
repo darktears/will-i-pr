@@ -9,7 +9,7 @@ const RAIL = { x: 36, y: 36, width: 288, height: 138 };
 const LIGHT_COUNT = 60;
 const LIGHT_TRAIL = 6;
 
-// Point on the rail, starting at the finish line and running counter-clockwise.
+// Point on the rail, starting at the finish line (end of the home straight) and running counter-clockwise.
 function railPoint(fraction) {
     const r = RAIL.height / 2;
     const cy = RAIL.y + r;
@@ -18,10 +18,6 @@ function railPoint(fraction) {
     const straight = xr - xl;
     const arc = Math.PI * r;
     let d = (((fraction % 1) + 1) % 1) * (2 * straight + 2 * arc);
-    if (d < straight / 2) {
-        return { x: (xl + xr) / 2 + d, y: cy + r };
-    }
-    d -= straight / 2;
     if (d < arc) {
         const a = Math.PI / 2 - d / r;
         return { x: xr + r * Math.cos(a), y: cy + r * Math.sin(a) };
@@ -624,7 +620,7 @@ export class RacePanel extends LitElement {
                             <rect class="lane" x="20" y="20" width="320" height="170" rx="85"/>
                             <rect class="lane" x="28" y="28" width="304" height="154" rx="77"/>
                             <rect class="lane infield" x="36" y="36" width="288" height="138" rx="69"/>
-                            <rect class="finish-line" x="178.5" y="174" width="3" height="32"/>
+                            <rect class="finish-line" x="253.5" y="174" width="3" height="32"/>
                             ${LIGHT_POINTS.map(p => svg`<circle class="light" cx="${p.x}" cy="${p.y}" r="1.8" opacity="0.18"/>`)}
                         </svg>
                         <div class="track-content">

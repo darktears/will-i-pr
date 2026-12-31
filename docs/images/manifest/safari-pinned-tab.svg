@@ -2,10 +2,16 @@
   <defs>
     <mask id="gap">
       <rect width="512" height="512" fill="#fff"/>
-      <circle cx="176" cy="366" r="36" fill="#000"/>
+      <circle cx="289.6" cy="366" r="20" fill="#000"/>
+      <circle cx="255.2" cy="366" r="18" fill="#000"/>
+      <circle cx="220.8" cy="366" r="16" fill="#000"/>
+      <circle cx="186.4" cy="366" r="14" fill="#000"/>
     </mask>
   </defs>
   <rect x="78" y="146" width="356" height="220" rx="110" fill="none" stroke="#000" stroke-width="40" mask="url(#gap)"/>
-  <rect x="250" y="326" width="14" height="80" rx="7" fill="#000"/>
-  <circle cx="176" cy="366" r="27" fill="#000"/>
+  <rect x="317" y="326" width="14" height="80" rx="7" fill="#000"/>
+  <circle cx="289.6" cy="366" r="13" fill="#000"/>
+  <circle cx="255.2" cy="366" r="11" fill="#000"/>
+  <circle cx="220.8" cy="366" r="9" fill="#000"/>
+  <circle cx="186.4" cy="366" r="7" fill="#000"/>
 </svg>

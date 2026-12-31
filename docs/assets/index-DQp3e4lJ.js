@@ -2053,8 +2053,18 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
                 <div class="content">
                     <svg class="logo" viewBox="48 116 416 300" role="img" aria-label="Will I PR?">
                         <rect x="78" y="146" width="356" height="220" rx="110" fill="none" stroke="var(--theme-color)" stroke-width="40"/>
-                        <rect x="250" y="326" width="14" height="80" rx="7" fill="white"/>
-                        <circle cx="176" cy="366" r="27" fill="#22c55e" stroke="black" stroke-width="6"/>
+                        <g fill="white" opacity="0.35">
+                            <circle cx="357.8" cy="360.7" r="6"/><circle cx="388.4" cy="345.2" r="6"/><circle cx="412.7" cy="321" r="6"/><circle cx="428.4" cy="290.6" r="6"/><circle cx="434" cy="256.8" r="6"/><circle cx="428.9" cy="222.9" r="6"/><circle cx="413.6" cy="192.2" r="6"/><circle cx="389.7" cy="167.8" r="6"/>
+                            <circle cx="359.4" cy="151.8" r="6"/><circle cx="325.6" cy="146" r="6"/><circle cx="291.2" cy="146" r="6"/><circle cx="256.8" cy="146" r="6"/><circle cx="222.4" cy="146" r="6"/><circle cx="188" cy="146" r="6"/><circle cx="154.2" cy="151.3" r="6"/><circle cx="123.6" cy="166.8" r="6"/>
+                            <circle cx="99.3" cy="191" r="6"/><circle cx="83.6" cy="221.4" r="6"/><circle cx="78" cy="255.2" r="6"/><circle cx="83.1" cy="289.1" r="6"/><circle cx="98.4" cy="319.8" r="6"/><circle cx="122.3" cy="344.2" r="6"/><circle cx="152.6" cy="360.2" r="6"/>
+                        </g>
+                        <rect x="317" y="326" width="14" height="80" rx="7" fill="white"/>
+                        <g fill="#22c55e" stroke="black" stroke-width="4">
+                            <circle cx="289.6" cy="366" r="13"/>
+                            <circle cx="255.2" cy="366" r="11" opacity="0.8"/>
+                            <circle cx="220.8" cy="366" r="9" opacity="0.55"/>
+                            <circle cx="186.4" cy="366" r="7" opacity="0.35"/>
+                        </g>
                     </svg>
                     <div class="section">
                         <div class="pr-panel-title">Select Distance (m):</div>
@@ -2082,7 +2092,7 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
                     <sl-button variant="primary" size="large" @click="${this._moveToRace}">Next</sl-button>
                 </div>
             </div>
-        `}};customElements.define(`setup-panel`,rd),U.define(`sl-icon-button`);var id={x:36,y:36,width:288,height:138},$=60,ad=6,od=Array.from({length:$},(e,t)=>function(e){let t=id.height/2,n=id.y+t,r=id.x+t,i=id.x+id.width-t,a=i-r,o=Math.PI*t,s=(e%1+1)%1*(2*a+2*o);if(s<a/2)return{x:(r+i)/2+s,y:n+t};if((s-=a/2)<o){let e=Math.PI/2-s/t;return{x:i+t*Math.cos(e),y:n+t*Math.sin(e)}}if((s-=o)<a)return{x:i-s,y:n-t};if((s-=a)<o){let e=-Math.PI/2-s/t;return{x:r+t*Math.cos(e),y:n+t*Math.sin(e)}}return s-=o,{x:r+s,y:n+t}}(t/$)),sd=class extends E{static styles=o`
+        `}};customElements.define(`setup-panel`,rd),U.define(`sl-icon-button`);var id={x:36,y:36,width:288,height:138},$=60,ad=6,od=Array.from({length:$},(e,t)=>function(e){let t=id.height/2,n=id.y+t,r=id.x+t,i=id.x+id.width-t,a=i-r,o=Math.PI*t,s=(e%1+1)%1*(2*a+2*o);if(s<o){let e=Math.PI/2-s/t;return{x:i+t*Math.cos(e),y:n+t*Math.sin(e)}}if((s-=o)<a)return{x:i-s,y:n-t};if((s-=a)<o){let e=-Math.PI/2-s/t;return{x:r+t*Math.cos(e),y:n+t*Math.sin(e)}}return s-=o,{x:r+s,y:n+t}}(t/$)),sd=class extends E{static styles=o`
         :host {
             width: 100%;
             height: 100%;
@@ -2397,7 +2407,7 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
                             <rect class="lane" x="20" y="20" width="320" height="170" rx="85"/>
                             <rect class="lane" x="28" y="28" width="304" height="154" rx="77"/>
                             <rect class="lane infield" x="36" y="36" width="288" height="138" rx="69"/>
-                            <rect class="finish-line" x="178.5" y="174" width="3" height="32"/>
+                            <rect class="finish-line" x="253.5" y="174" width="3" height="32"/>
                             ${od.map(e=>tn`<circle class="light" cx="${e.x}" cy="${e.y}" r="1.8" opacity="0.18"/>`)}
                         </svg>
                         <div class="track-content">
