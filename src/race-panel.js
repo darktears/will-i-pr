@@ -62,7 +62,8 @@ export class RacePanel extends LitElement {
             flex-direction: column;
             justify-content: center;
             align-items: center;
-            margin-top: 10px;
+            gap: 4px;
+            margin-top: 3vh;
         }
 
         .split {
