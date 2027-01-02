@@ -2277,59 +2277,101 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
             --state-color-light: var(--sl-color-red-400);
         }
 
-        .projected-row {
+        .scoreboard {
             display: flex;
             justify-content: space-between;
-            font-size: 1.2rem;
         }
 
-        .delta {
-            color: var(--state-color);
+        .score {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
         }
 
-        .timeline {
-            position: relative;
-            height: 8px;
-            margin: 16px 0 10px;
-            background: #333;
-            border-radius: 4px;
+        .caption {
+            color: #9ca3af;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
         }
 
-        .timeline-delta {
-            position: absolute;
-            top: 0;
-            bottom: 0;
-            background: var(--state-color);
+        .value {
+            font-size: 1.55rem;
+            font-weight: bold;
+            line-height: 1.1;
         }
 
-        .timeline-pr {
-            position: absolute;
-            left: 50%;
-            top: -6px;
-            width: 2px;
-            height: 20px;
-            background: white;
+        .score.ahead .value,
+        .score.behind .value {
+            color: var(--state-color-light);
         }
 
-        .timeline-marker {
-            position: absolute;
-            top: 50%;
-            width: 16px;
-            height: 16px;
-            border-radius: 50%;
-            border: 2px solid white;
-            background: var(--state-color);
-            transform: translate(-50%, -50%);
-        }
-
-        .timeline-labels {
+        .laps {
             display: grid;
-            grid-template-columns: 1fr auto 1fr;
-            font-size: 0.9rem;
+            grid-template-columns: repeat(var(--laps), 1fr);
+            margin-top: 14px;
         }
 
-        .timeline-labels span:last-child {
-            text-align: right;
+        .lap {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+        }
+
+        /* Joins the lap dots; 20px is the number row, the gap and half a dot. */
+        .lap::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            right: 0;
+            top: 26px;
+            height: 2px;
+            background: #3f3f46;
+        }
+
+        .lap-number {
+            height: 16px;
+            color: #9ca3af;
+            font-size: 0.75rem;
+            line-height: 16px;
+        }
+
+        .lap-dot {
+            position: relative;
+            width: 14px;
+            height: 14px;
+            box-sizing: border-box;
+            border-radius: 50%;
+            background: var(--state-color);
+        }
+
+        .lap.upcoming .lap-dot {
+            background: black;
+            border: solid 2px #52525b;
+        }
+
+        .lap.current .lap-dot {
+            border-color: var(--theme-color-light);
+        }
+
+        .lap.finish .lap-dot {
+            box-shadow: 0 0 0 2px white;
+        }
+
+        .lap-delta {
+            min-height: 1.2em;
+            color: var(--state-color-light);
+            font-size: 0.95rem;
+            font-weight: bold;
+        }
+
+        .lap.upcoming .lap-delta {
+            color: #9ca3af;
+            font-weight: normal;
+            font-style: italic;
         }
 
         .projected-pace {
@@ -2452,20 +2494,29 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
             border-color: var(--theme-color);
             color: white;
         }
-    `;static get properties(){return{distance:{type:Number,reflectToAttribute:!0,attribute:!0},pr:{type:Number,reflectToAttribute:!0,attribute:!0},splits:{type:Array,reflectToAttribute:!1,attribute:!0},units:{type:String},projection:{type:String},_projectedFinish:{state:!0},_finished:{state:!0}}}set distance(e){let t=this._distance;this._distance=e,this._calculateNumberOfLaps(),this.requestUpdate(`distance`,t)}get distance(){return this._distance}set pr(e){let t=this._pr;this._pr=e,this.requestUpdate(`pr`,t)}get pr(){return this._pr}set splits(e){let t=this._splits;this._splits=e,this.requestUpdate(`splits`,t)}get splits(){return this._splits}firstUpdated(){this._elapsedTimer=this.shadowRoot.querySelector(`#elapsedTimer`),this._startButton=this.shadowRoot.querySelector(`#startButton`),this._resetButton=this.shadowRoot.querySelector(`#resetButton`),this._lapButton=this.shadowRoot.querySelector(`#lapButton`),this._lights=[...this.shadowRoot.querySelectorAll(`.light`)]}willUpdate(e){e.has(`projection`)&&this._splits.length>0&&this._calculateProjectedFinishTime()}updated(){this._updatePacingLights()}_distance;_pr;_numberOfLapsLeft;_timer;_elapsedTimer;_startButton;_resetButton;_lapButton;_splits=[];_elapsedTime;_startedAt=0;_wakeLock;constructor(){super(),this._distance=0,this._pr=0,this._numberOfLapsLeft=0,this._timer=null,this._elapsedTime=0,this._wakeLock=null,this._projectedFinish=null,this._finished=!1;let e=lp();this.units=e.units,this.projection=e.projection}_calculateNumberOfLaps(){this._numberOfLapsLeft=Math.ceil(this.distance/400)}async _startRace(){if(this._timer!=null)this._syncElapsedTime(),this._updatePacingLights(),clearInterval(this._timer),this._timer=null,this._startButton.name=`play-circle`,this._startButton.label=`start`,this._lapButton.disabled=!0,this._wakeLock&&this._wakeLock.release().then(()=>{this._wakeLock=null});else if(this._startedAt=performance.now()-this._elapsedTime,this._timer=setInterval(()=>this._updateTimerDisplay(),10),this._startButton.name=`pause-circle`,this._startButton.label=`pause`,this._resetButton.disabled=!1,this._lapButton.disabled=!1,`wakeLock`in navigator&&this._wakeLock===null)try{this._wakeLock=await navigator.wakeLock.request(`screen`)}catch(e){console.log(`Error while trying to request Wake Lock : `+e)}}resetRace(){clearInterval(this._timer),this._timer=null,this._elapsedTime=0,this._updatePacingLights(),this.splits=[],this._calculateNumberOfLaps(),this._elapsedTimer.innerHTML=` 00 : 00 : 00`,this._lapButton.disabled=!0,this._projectedFinish=null,this._finished=!1,this._startButton.name=`play-circle`,this._startButton.label=`start`,this._wakeLock&&this._wakeLock.release().then(()=>{this._wakeLock=null})}_syncElapsedTime(){this._elapsedTime=Math.round(performance.now()-this._startedAt)}_updateTimerDisplay(){this._syncElapsedTime(),this._elapsedTimer.innerHTML=this._formatTime(this._elapsedTime),this._updatePacingLights()}_updatePacingLights(){if(!this._lights)return;let e=Number(this.distance),t=this.pr>0?Math.min(this._elapsedTime/this.pr,1)*e:0,n=(1-e%400/400+t/400)*nm;this._lights.forEach((e,t)=>{let r=((n-t)%nm+nm)%nm;r>nm/2&&(r-=nm);let i=r<0?Math.max(0,1+r):Math.max(0,1-r/rm);e.setAttribute(`opacity`,.18+.82*i),e.setAttribute(`r`,1.8+1.6*i)})}_lap(){this._syncElapsedTime();let e=this._splits.reduce((e,t)=>e+t,0);this.splits=[...this._splits,this._elapsedTime-e],this._numberOfLapsLeft--,this._calculateProjectedFinishTime(),this._numberOfLapsLeft===0&&(this._lapButton.disabled=!0,this._startRace(),this._finished=!0)}_calculateProjectedFinishTime(){let e=this._splits.map((e,t)=>e*400/this._splitMeters(t)).slice(this.projection===`last2`?-2:-1),t=e.reduce((e,t)=>e+t,0)/e.length,n=this._splits.reduce((e,t)=>e+t,0);this._projectedFinish=n+t*this._numberOfLapsLeft}_formatShortTime(e){let t=Math.floor(e/6e4),n=Math.floor(e%6e4/1e3),r=Math.floor(e%1e3/10),i=e=>String(e).padStart(2,`0`);return`${t}:${i(n)}.${i(r)}`}_renderTimeline(){let e=this._projectedFinish,t=e===null?0:e-this.pr,n=t<0?`ahead`:`behind`,r=50+(this.pr>0?Math.max(-1,Math.min(1,t/(this.pr*.1))):0)*50;return w`
-            <div class="projected-row">
-                <span>Projected ${e===null?`--`:this._formatShortTime(e)}</span>
-                ${e===null?``:w`<span class="delta ${n}">${t<0?`Ahead`:`Behind`} ${this._formatShortTime(Math.abs(t))}</span>`}
+    `;static get properties(){return{distance:{type:Number,reflectToAttribute:!0,attribute:!0},pr:{type:Number,reflectToAttribute:!0,attribute:!0},splits:{type:Array,reflectToAttribute:!1,attribute:!0},units:{type:String},projection:{type:String},_projectedFinish:{state:!0},_finished:{state:!0}}}set distance(e){let t=this._distance;this._distance=e,this._calculateNumberOfLaps(),this.requestUpdate(`distance`,t)}get distance(){return this._distance}set pr(e){let t=this._pr;this._pr=e,this.requestUpdate(`pr`,t)}get pr(){return this._pr}set splits(e){let t=this._splits;this._splits=e,this.requestUpdate(`splits`,t)}get splits(){return this._splits}firstUpdated(){this._elapsedTimer=this.shadowRoot.querySelector(`#elapsedTimer`),this._startButton=this.shadowRoot.querySelector(`#startButton`),this._resetButton=this.shadowRoot.querySelector(`#resetButton`),this._lapButton=this.shadowRoot.querySelector(`#lapButton`),this._lights=[...this.shadowRoot.querySelectorAll(`.light`)]}willUpdate(e){e.has(`projection`)&&this._splits.length>0&&this._calculateProjectedFinishTime()}updated(){this._updatePacingLights()}_distance;_pr;_numberOfLapsLeft;_timer;_elapsedTimer;_startButton;_resetButton;_lapButton;_splits=[];_elapsedTime;_startedAt=0;_wakeLock;constructor(){super(),this._distance=0,this._pr=0,this._numberOfLapsLeft=0,this._timer=null,this._elapsedTime=0,this._wakeLock=null,this._projectedFinish=null,this._finished=!1;let e=lp();this.units=e.units,this.projection=e.projection}_calculateNumberOfLaps(){this._numberOfLapsLeft=Math.ceil(this.distance/400)}async _startRace(){if(this._timer!=null)this._syncElapsedTime(),this._updatePacingLights(),clearInterval(this._timer),this._timer=null,this._startButton.name=`play-circle`,this._startButton.label=`start`,this._lapButton.disabled=!0,this._wakeLock&&this._wakeLock.release().then(()=>{this._wakeLock=null});else if(this._startedAt=performance.now()-this._elapsedTime,this._timer=setInterval(()=>this._updateTimerDisplay(),10),this._startButton.name=`pause-circle`,this._startButton.label=`pause`,this._resetButton.disabled=!1,this._lapButton.disabled=!1,`wakeLock`in navigator&&this._wakeLock===null)try{this._wakeLock=await navigator.wakeLock.request(`screen`)}catch(e){console.log(`Error while trying to request Wake Lock : `+e)}}resetRace(){clearInterval(this._timer),this._timer=null,this._elapsedTime=0,this._updatePacingLights(),this.splits=[],this._calculateNumberOfLaps(),this._elapsedTimer.innerHTML=` 00 : 00 : 00`,this._lapButton.disabled=!0,this._projectedFinish=null,this._finished=!1,this._startButton.name=`play-circle`,this._startButton.label=`start`,this._wakeLock&&this._wakeLock.release().then(()=>{this._wakeLock=null})}_syncElapsedTime(){this._elapsedTime=Math.round(performance.now()-this._startedAt)}_updateTimerDisplay(){this._syncElapsedTime(),this._elapsedTimer.innerHTML=this._formatTime(this._elapsedTime),this._updatePacingLights()}_updatePacingLights(){if(!this._lights)return;let e=Number(this.distance),t=this.pr>0?Math.min(this._elapsedTime/this.pr,1)*e:0,n=(1-e%400/400+t/400)*nm;this._lights.forEach((e,t)=>{let r=((n-t)%nm+nm)%nm;r>nm/2&&(r-=nm);let i=r<0?Math.max(0,1+r):Math.max(0,1-r/rm);e.setAttribute(`opacity`,.18+.82*i),e.setAttribute(`r`,1.8+1.6*i)})}_lap(){this._syncElapsedTime();let e=this._splits.reduce((e,t)=>e+t,0);this.splits=[...this._splits,this._elapsedTime-e],this._numberOfLapsLeft--,this._calculateProjectedFinishTime(),this._numberOfLapsLeft===0&&(this._lapButton.disabled=!0,this._startRace(),this._finished=!0)}_lapEstimate(){let e=this._splits.map((e,t)=>e*400/this._splitMeters(t)).slice(this.projection===`last2`?-2:-1);return e.reduce((e,t)=>e+t,0)/e.length}_calculateProjectedFinishTime(){let e=this._splits.reduce((e,t)=>e+t,0);this._projectedFinish=e+this._lapEstimate()*this._numberOfLapsLeft}_formatShortTime(e){let t=Math.floor(e/6e4),n=Math.floor(e%6e4/1e3),r=Math.floor(e%1e3/10),i=e=>String(e).padStart(2,`0`);return`${t}:${i(n)}.${i(r)}`}_signedSeconds(e){let t=Math.abs(e)/1e3,n=e===0?``:e<0?`-`:`+`;return t>=60?`${n}${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,`0`)}`:`${n}${t.toFixed(1)}`}_lapMarks(){let e=Number(this.distance),t=Math.ceil(e/400),n=this._splits.length,r=n>0?this._lapEstimate():null,i=0,a=0;return Array.from({length:t},(t,o)=>{i+=this._splitMeters(o),o<n?a+=this._splits[o]:r!==null&&(a+=r*this._splitMeters(o)/400);let s=o<n||r!==null;return{lap:o+1,done:o<n,delta:s?a-this.pr*i/e:null}})}_renderTimeline(){let e=this._projectedFinish,t=e===null?0:e-this.pr,n=e===null?``:t<=0?`ahead`:`behind`,r=this._lapMarks(),i=this._splits.length;return w`
+            <div class="scoreboard">
+                <div class="score">
+                    <span class="caption">PR</span>
+                    <span class="value">${this._formatShortTime(this.pr)}</span>
+                </div>
+                <div class="score">
+                    <span class="caption">Projected</span>
+                    <span class="value">${e===null?`--`:this._formatShortTime(e)}</span>
+                </div>
+                <div class="score ${n}">
+                    <span class="caption">${t<=0?`Ahead`:`Behind`}</span>
+                    <span class="value">${e===null?`--`:this._formatShortTime(Math.abs(t))}</span>
+                </div>
             </div>
-            <div class="timeline ${n}">
-                <div class="timeline-delta" style="left: ${Math.min(50,r)}%; width: ${Math.abs(r-50)}%"></div>
-                <div class="timeline-pr"></div>
-                ${e===null?``:w`<div class="timeline-marker" style="left: ${r}%"></div>`}
-            </div>
-            <div class="timeline-labels">
-                <span>Ahead</span>
-                <span>PR ${this._formatShortTime(this.pr)}</span>
-                <span>Behind</span>
+            <div class="laps" style="--laps: ${r.length}">
+                ${r.map((e,t)=>w`
+                    <div class="lap ${e.done?e.delta<=0?`ahead`:`behind`:`upcoming`} ${t===i?`current`:``} ${t===r.length-1?`finish`:``}">
+                        <div class="lap-number">${e.lap}</div>
+                        <div class="lap-dot"></div>
+                        <div class="lap-delta">${e.delta===null?``:this._signedSeconds(e.delta)}</div>
+                    </div>
+                `)}
             </div>
         `}_formatPace(e,t){let n=Math.round(e*60),r=Math.floor(n/60),i=n%60;return`${r}:${i<10?`0`:``}${i} ${t}`}_splitMeters(e){if(e===0){if(this._distance===`1500`)return 300;if(this._distance===`3000`)return 200}return 400}_computePace(e){let t=cp[this.units],n=this._splitMeters(e)/t.meters,r=this._splits[e]/6e4;return this._formatPace(r/n,t.short)}_renderSplit(e,t){let n=e-this.pr*this._splitMeters(t)/Number(this.distance);return w`
             <div class="split ${n<=0?`ahead`:`behind`}">

@@ -247,59 +247,101 @@ export class RacePanel extends LitElement {
             --state-color-light: var(--sl-color-red-400);
         }
 
-        .projected-row {
+        .scoreboard {
             display: flex;
             justify-content: space-between;
-            font-size: 1.2rem;
         }
 
-        .delta {
-            color: var(--state-color);
+        .score {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
         }
 
-        .timeline {
-            position: relative;
-            height: 8px;
-            margin: 16px 0 10px;
-            background: #333;
-            border-radius: 4px;
+        .caption {
+            color: #9ca3af;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
         }
 
-        .timeline-delta {
-            position: absolute;
-            top: 0;
-            bottom: 0;
-            background: var(--state-color);
+        .value {
+            font-size: 1.55rem;
+            font-weight: bold;
+            line-height: 1.1;
         }
 
-        .timeline-pr {
-            position: absolute;
-            left: 50%;
-            top: -6px;
-            width: 2px;
-            height: 20px;
-            background: white;
+        .score.ahead .value,
+        .score.behind .value {
+            color: var(--state-color-light);
         }
 
-        .timeline-marker {
-            position: absolute;
-            top: 50%;
-            width: 16px;
-            height: 16px;
-            border-radius: 50%;
-            border: 2px solid white;
-            background: var(--state-color);
-            transform: translate(-50%, -50%);
-        }
-
-        .timeline-labels {
+        .laps {
             display: grid;
-            grid-template-columns: 1fr auto 1fr;
-            font-size: 0.9rem;
+            grid-template-columns: repeat(var(--laps), 1fr);
+            margin-top: 14px;
         }
 
-        .timeline-labels span:last-child {
-            text-align: right;
+        .lap {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+        }
+
+        /* Joins the lap dots; 20px is the number row, the gap and half a dot. */
+        .lap::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            right: 0;
+            top: 26px;
+            height: 2px;
+            background: #3f3f46;
+        }
+
+        .lap-number {
+            height: 16px;
+            color: #9ca3af;
+            font-size: 0.75rem;
+            line-height: 16px;
+        }
+
+        .lap-dot {
+            position: relative;
+            width: 14px;
+            height: 14px;
+            box-sizing: border-box;
+            border-radius: 50%;
+            background: var(--state-color);
+        }
+
+        .lap.upcoming .lap-dot {
+            background: black;
+            border: solid 2px #52525b;
+        }
+
+        .lap.current .lap-dot {
+            border-color: var(--theme-color-light);
+        }
+
+        .lap.finish .lap-dot {
+            box-shadow: 0 0 0 2px white;
+        }
+
+        .lap-delta {
+            min-height: 1.2em;
+            color: var(--state-color-light);
+            font-size: 0.95rem;
+            font-weight: bold;
+        }
+
+        .lap.upcoming .lap-delta {
+            color: #9ca3af;
+            font-weight: normal;
+            font-style: italic;
         }
 
         .projected-pace {
@@ -611,14 +653,18 @@ export class RacePanel extends LitElement {
         } 
     }
 
-    _calculateProjectedFinishTime() {
+    // Pace assumed for the laps still to run, as a 400m lap time.
+    _lapEstimate() {
         // Compare laps as 400m times; the first lap of a 1500m/3000m race is shorter.
         const lapTimes = this._splits.map((time, i) => time * 400 / this._splitMeters(i));
         // With a single lap done, the last two laps fall back to that one lap.
         const recent = lapTimes.slice(this.projection === 'last2' ? -2 : -1);
-        const lapEstimate = recent.reduce((sum, time) => sum + time, 0) / recent.length;
+        return recent.reduce((sum, time) => sum + time, 0) / recent.length;
+    }
+
+    _calculateProjectedFinishTime() {
         const elapsedAtLastLap = this._splits.reduce((sum, time) => sum + time, 0);
-        this._projectedFinish = elapsedAtLastLap + lapEstimate * this._numberOfLapsLeft;
+        this._projectedFinish = elapsedAtLastLap + this._lapEstimate() * this._numberOfLapsLeft;
     }
 
     _formatShortTime(time) {
@@ -629,27 +675,64 @@ export class RacePanel extends LitElement {
         return `${m}:${pad(s)}.${pad(cs)}`;
     }
 
+    _signedSeconds(delta) {
+        const seconds = Math.abs(delta) / 1000;
+        const sign = delta === 0 ? '' : delta < 0 ? '-' : '+';
+        if (seconds >= 60) {
+            return `${sign}${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
+        }
+        return `${sign}${seconds.toFixed(1)}`;
+    }
+
+    // Time ahead (negative) or behind the PR pace at the end of each lap; laps still to run use the projected pace.
+    _lapMarks() {
+        const distance = Number(this.distance);
+        const totalLaps = Math.ceil(distance / 400);
+        const done = this._splits.length;
+        const estimate = done > 0 ? this._lapEstimate() : null;
+        let meters = 0;
+        let time = 0;
+        return Array.from({ length: totalLaps }, (_, i) => {
+            meters += this._splitMeters(i);
+            if (i < done) {
+                time += this._splits[i];
+            } else if (estimate !== null) {
+                time += estimate * this._splitMeters(i) / 400;
+            }
+            const known = i < done || estimate !== null;
+            return { lap: i + 1, done: i < done, delta: known ? time - this.pr * meters / distance : null };
+        });
+    }
+
     _renderTimeline() {
         const finish = this._projectedFinish;
         const delta = finish === null ? 0 : finish - this.pr;
-        const state = delta < 0 ? 'ahead' : 'behind';
-        // The track spans +/-10% of the PR around the PR tick at its center.
-        const offset = this.pr > 0 ? Math.max(-1, Math.min(1, delta / (this.pr * 0.1))) : 0;
-        const markerLeft = 50 + offset * 50;
+        const state = finish === null ? '' : delta <= 0 ? 'ahead' : 'behind';
+        const marks = this._lapMarks();
+        const current = this._splits.length;
         return html`
-            <div class="projected-row">
-                <span>Projected ${finish === null ? '--' : this._formatShortTime(finish)}</span>
-                ${finish === null ? '' : html`<span class="delta ${state}">${delta < 0 ? 'Ahead' : 'Behind'} ${this._formatShortTime(Math.abs(delta))}</span>`}
+            <div class="scoreboard">
+                <div class="score">
+                    <span class="caption">PR</span>
+                    <span class="value">${this._formatShortTime(this.pr)}</span>
+                </div>
+                <div class="score">
+                    <span class="caption">Projected</span>
+                    <span class="value">${finish === null ? '--' : this._formatShortTime(finish)}</span>
+                </div>
+                <div class="score ${state}">
+                    <span class="caption">${delta <= 0 ? 'Ahead' : 'Behind'}</span>
+                    <span class="value">${finish === null ? '--' : this._formatShortTime(Math.abs(delta))}</span>
+                </div>
             </div>
-            <div class="timeline ${state}">
-                <div class="timeline-delta" style="left: ${Math.min(50, markerLeft)}%; width: ${Math.abs(markerLeft - 50)}%"></div>
-                <div class="timeline-pr"></div>
-                ${finish === null ? '' : html`<div class="timeline-marker" style="left: ${markerLeft}%"></div>`}
-            </div>
-            <div class="timeline-labels">
-                <span>Ahead</span>
-                <span>PR ${this._formatShortTime(this.pr)}</span>
-                <span>Behind</span>
+            <div class="laps" style="--laps: ${marks.length}">
+                ${marks.map((mark, i) => html`
+                    <div class="lap ${mark.done ? (mark.delta <= 0 ? 'ahead' : 'behind') : 'upcoming'} ${i === current ? 'current' : ''} ${i === marks.length - 1 ? 'finish' : ''}">
+                        <div class="lap-number">${mark.lap}</div>
+                        <div class="lap-dot"></div>
+                        <div class="lap-delta">${mark.delta === null ? '' : this._signedSeconds(mark.delta)}</div>
+                    </div>
+                `)}
             </div>
         `;
     }
