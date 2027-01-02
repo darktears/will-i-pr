@@ -1,7 +1,7 @@
 import { LitElement, html, css, svg } from 'lit';
 import { unsafeSVG } from 'lit/directives/unsafe-svg.js';
 import { LOGO_VIEWBOX, logoShapes } from './logo.js';
-import { UNITS, loadSettings } from './settings.js';
+import { UNITS, loadSettings, resolveColor } from './settings.js';
 
 import '@shoelace-style/shoelace/dist/components/button/button.js';
 import '@shoelace-style/shoelace/dist/components/icon/icon.js';
@@ -58,7 +58,6 @@ export class RacePanel extends LitElement {
         .header {
             width: 100vw;
             font-size: 1.5rem;
-            height: 10vh;
             display: flex;
             flex-direction: column;
             justify-content: center;
@@ -162,7 +161,7 @@ export class RacePanel extends LitElement {
 
         .lap-count {
             font-size: 1.1rem;
-            color: var(--sl-color-teal-300);
+            color: var(--theme-color-light);
         }
 
         .timer-buttons {
@@ -170,14 +169,14 @@ export class RacePanel extends LitElement {
             flex-direction: row;
             justify-content: center;
             align-items: center;
-            margin-top: 10px;
+            margin-top: 3vh;
             width: 100%;
         }
 
         #startButton {
             touch-action: manipulation;
             background-color: var(--theme-color);
-            border: solid 1px var(--sl-color-teal-300);
+            border: solid 1px var(--theme-color-light);
             color: white;
             border-radius: 10px;
             width: 50%;
@@ -303,7 +302,7 @@ export class RacePanel extends LitElement {
         }
 
         .projected-pace {
-            color: var(--sl-color-teal-400);
+            color: var(--theme-color-light);
             font-size: 1.2rem;
         }
 
@@ -322,9 +321,6 @@ export class RacePanel extends LitElement {
         }
 
         .results {
-            --sl-color-primary-500: var(--sl-color-teal-500);
-            --sl-color-primary-600: var(--theme-color);
-            --sl-color-primary-700: var(--sl-color-teal-700);
             position: fixed;
             inset: 0;
             z-index: 20;
@@ -807,7 +803,9 @@ export class RacePanel extends LitElement {
         ctx.fillStyle = '#000';
         ctx.fillRect(0, 0, WIDTH, height);
 
-        const logoSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${LOGO_VIEWBOX}" width="416" height="300">${logoShapes('#008080')}</svg>`;
+        const accent = resolveColor('var(--theme-color)');
+        const accentLight = resolveColor('var(--theme-color-light)');
+        const logoSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${LOGO_VIEWBOX}" width="416" height="300">${logoShapes(accent, true, accentLight)}</svg>`;
         const logo = await this._loadImage(`data:image/svg+xml;charset=utf-8,${encodeURIComponent(logoSvg)}`);
         ctx.drawImage(logo, (WIDTH - 520) / 2, 40, 520, 375);
 
@@ -859,7 +857,7 @@ export class RacePanel extends LitElement {
         ctx.fillRect(40, totalY - 14, WIDTH - 80, 3);
         drawRow(totalY, ['Total', this._formatShortTime(summary.total), summary.totalPace, this._signedTime(summary.delta)], summary.delta, true);
 
-        ctx.fillStyle = '#14b8a6';
+        ctx.fillStyle = accentLight;
         ctx.font = font(48, 'bold');
         ctx.fillText('PR Chaser', WIDTH / 2, height - 80);
 

@@ -1,5 +1,21 @@
 :root {
   --theme-color: rgb(0, 128, 128);
+  --theme-color-light: color-mix(in srgb, var(--theme-color) 70%, white);
+}
+
+/* Shoelace's dark scale runs dark (50) to light (950); 600 is the main shade. */
+html.sl-theme-dark {
+  --sl-color-primary-50: color-mix(in srgb, var(--theme-color) 20%, black);
+  --sl-color-primary-100: color-mix(in srgb, var(--theme-color) 35%, black);
+  --sl-color-primary-200: color-mix(in srgb, var(--theme-color) 45%, black);
+  --sl-color-primary-300: color-mix(in srgb, var(--theme-color) 60%, black);
+  --sl-color-primary-400: color-mix(in srgb, var(--theme-color) 75%, black);
+  --sl-color-primary-500: color-mix(in srgb, var(--theme-color) 88%, black);
+  --sl-color-primary-600: var(--theme-color);
+  --sl-color-primary-700: color-mix(in srgb, var(--theme-color) 75%, white);
+  --sl-color-primary-800: color-mix(in srgb, var(--theme-color) 50%, white);
+  --sl-color-primary-900: color-mix(in srgb, var(--theme-color) 30%, white);
+  --sl-color-primary-950: color-mix(in srgb, var(--theme-color) 12%, white);
 }
 
 html,

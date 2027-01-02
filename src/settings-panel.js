@@ -3,14 +3,14 @@ import { LitElement, html, css } from 'lit';
 import '@shoelace-style/shoelace/dist/components/radio-group/radio-group.js';
 import '@shoelace-style/shoelace/dist/components/radio-button/radio-button.js';
 import '@shoelace-style/shoelace/dist/components/button/button.js';
-import { loadSettings, saveSettings } from './settings.js';
+import '@shoelace-style/shoelace/dist/components/color-picker/color-picker.js';
+import { DEFAULT_ACCENT, applyAccent, loadSettings, saveSettings } from './settings.js';
+
+const SWATCHES = ['#008080', '#2563eb', '#7c3aed', '#db2777', '#dc2626', '#ea580c', '#ca8a04', '#16a34a'];
 
 export class SettingsPanel extends LitElement {
     static styles = css`
         .root {
-            --sl-color-primary-500: var(--sl-color-teal-500);
-            --sl-color-primary-600: var(--theme-color);
-            --sl-color-primary-700: var(--sl-color-teal-700);
             position: fixed;
             inset: var(--top, 0) 0 0 0;
             z-index: 30;
@@ -70,6 +70,21 @@ export class SettingsPanel extends LitElement {
             color: white;
         }
 
+        .accent-row {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .accent-row sl-button {
+            flex: 1;
+            width: auto;
+        }
+
+        sl-color-picker {
+            --grid-width: 240px;
+        }
+
         sl-button {
             width: 100%;
         }
@@ -85,13 +100,30 @@ export class SettingsPanel extends LitElement {
         return {
             open: { type: Boolean, reflect: true },
             _units: { state: true },
+            _accent: { state: true },
         };
     }
 
     constructor() {
         super();
         this.open = false;
-        this._units = loadSettings().units;
+        const settings = loadSettings();
+        this._units = settings.units;
+        this._accent = settings.accent;
+    }
+
+    _setAccent(color) {
+        this._accent = color;
+        applyAccent(color);
+        saveSettings({ accent: color });
+    }
+
+    _accentChanged(event) {
+        this._setAccent(event.target.value);
+    }
+
+    _resetAccent() {
+        this._setAccent(DEFAULT_ACCENT);
     }
 
     _unitsChanged(event) {
@@ -123,6 +155,14 @@ export class SettingsPanel extends LitElement {
                             <sl-radio-button value="km">Kilometers</sl-radio-button>
                         </sl-radio-group>
                         <div class="hint">Used for the pace shown during and after a race.</div>
+                    </div>
+                    <div class="setting">
+                        <div class="label">Accent color</div>
+                        <div class="accent-row">
+                            <sl-color-picker hoist size="large" no-format-toggle format="hex" value="${this._accent}" .swatches="${SWATCHES}"
+                                @sl-input="${this._accentChanged}" @sl-change="${this._accentChanged}"></sl-color-picker>
+                            <sl-button @click="${this._resetAccent}">Reset to default</sl-button>
+                        </div>
                     </div>
                     <sl-button variant="primary" size="large" @click="${this._close}">Done</sl-button>
                 </div>

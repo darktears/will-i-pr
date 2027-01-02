@@ -39,12 +39,12 @@ const circle = ([x, y], r, extra = '') => `<circle cx="${x.toFixed(1)}" cy="${y.
 
 // ring is a CSS color, or a var() when the logo is inlined in the page.
 // Skip the lettering for tiny sizes where it would only be noise.
-export function logoShapes(ring = 'var(--theme-color)', withName = true) {
+export function logoShapes(ring = 'var(--theme-color)', withName = true, name = 'var(--theme-color-light)') {
     const dim = Array.from({ length: COMET[COMET.length - 1].index - 1 }, (_, i) => circle(lightPoint(i + 1), 6)).join('');
     const comet = COMET.map(l => circle(lightPoint(l.index), l.r, l.opacity < 1 ? ` opacity="${l.opacity}"` : '')).join('');
     return `<rect x="78" y="146" width="356" height="220" rx="110" fill="none" stroke="${ring}" stroke-width="40"/>` +
         `<g fill="white" opacity="0.35">${dim}</g>` +
         '<rect x="317" y="326" width="14" height="80" rx="7" fill="white"/>' +
         `<g fill="#22c55e" stroke="black" stroke-width="4">${comet}</g>` +
-        (withName ? `<path d="${PR_PATH}" fill="white"/><path d="${CHASER_PATH}" fill="#14b8a6"/>` : '');
+        (withName ? `<path d="${PR_PATH}" fill="white"/><path d="${CHASER_PATH}" fill="${name}"/>` : '');
 }

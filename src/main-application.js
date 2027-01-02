@@ -11,8 +11,10 @@ import './race-panel.js';
 import './main-header.js';
 import './settings-panel.js';
 import './rotate-box.js';
+import { loadSettings, applyAccent } from './settings.js';
 import { setBasePath } from '@shoelace-style/shoelace/dist/utilities/base-path.js';
 setBasePath('/will-i-pr/');
+applyAccent(loadSettings().accent);
 
 export class MainApplication extends LitElement {
   static styles = css`
