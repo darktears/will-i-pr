@@ -345,7 +345,7 @@ export class RacePanel extends LitElement {
         }
 
         .results-logo {
-            width: 120px;
+            width: 180px;
         }
 
         .results-distance {
@@ -724,7 +724,7 @@ export class RacePanel extends LitElement {
         return html`
             <div class="results">
                 <div class="results-card">
-                    <svg class="results-logo" viewBox="${LOGO_VIEWBOX}" aria-hidden="true">${unsafeSVG(logoShapes('var(--theme-color)', false))}</svg>
+                    <svg class="results-logo" viewBox="${LOGO_VIEWBOX}" aria-hidden="true">${unsafeSVG(logoShapes())}</svg>
                     <div class="results-distance">${summary.distance} m</div>
                     <div class="results-time">${this._formatShortTime(summary.total)}</div>
                     <div class="results-verdict ${state}">${this._verdict(summary)}</div>

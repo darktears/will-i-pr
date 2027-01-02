@@ -2383,7 +2383,7 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
         }
 
         .results-logo {
-            width: 120px;
+            width: 180px;
         }
 
         .results-distance {
@@ -2487,7 +2487,7 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
         `}_signedTime(e){return`${e===0?``:e<0?`-`:`+`}${this._formatShortTime(Math.abs(e))}`}_resultSummary(){let e=Number(this.distance),t=this._splits.reduce((e,t)=>e+t,0),n=this._splits.map((t,n)=>({lap:n+1,time:t,pace:this._computePaceinMiles(n),delta:t-this.pr*this._splitMeters(n)/e}));return{distance:e,total:t,totalPace:this._formatPace(t/6e4/(e/1609.344),`/mi`),delta:t-this.pr,rows:n}}_verdict(e){return e.delta<0?`New PR! ${this._formatShortTime(-e.delta)} faster`:e.delta===0?`Matched your PR`:`${this._formatShortTime(e.delta)} behind PR`}_closeResults(){this._finished=!1}_renderResults(){let e=this._resultSummary(),t=e.delta<=0?`ahead`:`behind`;return b`
             <div class="results">
                 <div class="results-card">
-                    <svg class="results-logo" viewBox="${ed}" aria-hidden="true">${lu(od(`var(--theme-color)`,!1))}</svg>
+                    <svg class="results-logo" viewBox="${ed}" aria-hidden="true">${lu(od())}</svg>
                     <div class="results-distance">${e.distance} m</div>
                     <div class="results-time">${this._formatShortTime(e.total)}</div>
                     <div class="results-verdict ${t}">${this._verdict(e)}</div>
