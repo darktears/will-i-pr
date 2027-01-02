@@ -33,6 +33,10 @@ static styles = css`
     .header {
         flex: 1;
         user-select: none;
+        -webkit-user-select: none;
+        -webkit-touch-callout: none;
+        touch-action: manipulation;
+        cursor: pointer;
         -webkit-tap-highlight-color: transparent;
     }
 

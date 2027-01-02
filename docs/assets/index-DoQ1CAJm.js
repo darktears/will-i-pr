@@ -2642,6 +2642,10 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
     .header {
         flex: 1;
         user-select: none;
+        -webkit-user-select: none;
+        -webkit-touch-callout: none;
+        touch-action: manipulation;
+        cursor: pointer;
         -webkit-tap-highlight-color: transparent;
     }
 

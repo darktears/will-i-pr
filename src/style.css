@@ -34,4 +34,6 @@ body {
   color: white;
   overflow: hidden;
   position: fixed;
+  /* Double-tap should never zoom; this is a timer that gets tapped quickly. */
+  touch-action: manipulation;
 }
