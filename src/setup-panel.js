@@ -96,6 +96,10 @@ export class SetupPanel extends LitElement {
             width: 100%;
         }
 
+        sl-radio-button::part(button--checked) {
+            color: white;
+        }
+
         sl-input {
             width: 130px;
         }

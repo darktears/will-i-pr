@@ -31,7 +31,7 @@ static styles = css`
     }
 
     .header {
-        width: 80%;
+        flex: 1;
     }
 
     sl-icon-button {
@@ -50,7 +50,8 @@ static styles = css`
 
 static get properties() {
     return { 
-        isMainScreen: {type: Boolean, reflectToAttribute: true, attribute: true }
+        isMainScreen: {type: Boolean, reflectToAttribute: true, attribute: true },
+        settingsOpen: { type: Boolean }
     };
 }
 
@@ -63,8 +64,16 @@ set isMainScreen(mainScreen) {
 get isMainScreen() { return this._isMainScreen; }
 
 _backClicked() {
+    // Back only closes the settings screen when it is open; it doesn't leave the race.
+    const closingSettings = this.settingsOpen;
     this.dispatchEvent(new CustomEvent('back-clicked', { bubbles: true, composed: true }));
-    this.isMainScreen = true;
+    if (!closingSettings) {
+        this.isMainScreen = true;
+    }
+}
+
+_settingsClicked() {
+    this.dispatchEvent(new CustomEvent('settings-clicked', { bubbles: true, composed: true }));
 }
 
 firstUpdated() {}
@@ -74,14 +83,16 @@ _isMainScreen;
 constructor() {
     super();
     this._isMainScreen = true;
+    this.settingsOpen = false;
 }
 
 render() {
     return html`
     <div class="root">
-        <sl-icon-button name="arrow-left-square" label="Back" ?disabled=${this.isMainScreen}
+        <sl-icon-button name="arrow-left-square" label="Back" ?disabled=${this.isMainScreen && !this.settingsOpen}
             @click="${this._backClicked}"></sl-icon-button>
         <div class="header">PR Chaser</div>
+        <sl-icon-button name="gear" label="Settings" @click="${this._settingsClicked}"></sl-icon-button>
     </div>
     `;
 }

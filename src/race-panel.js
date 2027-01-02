@@ -1,6 +1,7 @@
 import { LitElement, html, css, svg } from 'lit';
 import { unsafeSVG } from 'lit/directives/unsafe-svg.js';
 import { LOGO_VIEWBOX, logoShapes } from './logo.js';
+import { UNITS, loadSettings } from './settings.js';
 
 import '@shoelace-style/shoelace/dist/components/button/button.js';
 import '@shoelace-style/shoelace/dist/components/icon/icon.js';
@@ -431,6 +432,7 @@ export class RacePanel extends LitElement {
             distance: {type: Number, reflectToAttribute: true, attribute: true },
             pr: {type: Number, reflectToAttribute: true, attribute: true },
             splits: {type: Array, reflectToAttribute: false, attribute: true },
+            units: { type: String },
             _projectedFinish: { state: true },
             _finished: { state: true }
         };
@@ -496,6 +498,7 @@ export class RacePanel extends LitElement {
         this._wakeLock = null;
         this._projectedFinish = null;
         this._finished = false;
+        this.units = loadSettings().units;
     }
 
     _calculateNumberOfLaps() {
@@ -664,14 +667,13 @@ export class RacePanel extends LitElement {
         return 400;
     }
 
-    _computePaceinMiles(splitIndex) {
-        const split = this._splits[splitIndex];
-        // 1 mile is approximately 1609.344 meters
-        const distanceMiles = this._splitMeters(splitIndex) / 1609.344;
+    _computePace(splitIndex) {
+        const unit = UNITS[this.units];
+        const distanceInUnits = this._splitMeters(splitIndex) / unit.meters;
         // Convert milliseconds to minutes
-        const timeMin = split / (1000 * 60);
+        const timeMin = this._splits[splitIndex] / (1000 * 60);
 
-        return this._formatPace(timeMin / distanceMiles, '/mi');
+        return this._formatPace(timeMin / distanceInUnits, unit.short);
     }
 
     _renderSplit(time, index) {
@@ -683,7 +685,7 @@ export class RacePanel extends LitElement {
             <div class="split ${state}">
                 <div class="split-lap">${index + 1}</div>
                 <div class="split-time">${this._formatShortTime(time)}</div>
-                <div>${this._computePaceinMiles(index)}</div>
+                <div>${this._computePace(index)}</div>
                 <div class="split-delta">${this._signedTime(delta)}</div>
             </div>
         `;
@@ -699,11 +701,12 @@ export class RacePanel extends LitElement {
         const rows = this._splits.map((time, i) => ({
             lap: i + 1,
             time,
-            pace: this._computePaceinMiles(i),
+            pace: this._computePace(i),
             // Ahead or behind holding the PR pace over this split.
             delta: time - this.pr * this._splitMeters(i) / distance,
         }));
-        const totalPace = this._formatPace(total / 60000 / (distance / 1609.344), '/mi');
+        const unit = UNITS[this.units];
+        const totalPace = this._formatPace(total / 60000 / (distance / unit.meters), unit.short);
         return { distance, total, totalPace, delta: total - this.pr, rows };
     }
 
@@ -863,15 +866,16 @@ export class RacePanel extends LitElement {
         return new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
     }
 
-    _computePaceinMilesFromDistance(distance, time) {
+    _computePaceFromDistance(distance, time) {
+        const unit = UNITS[this.units];
         if (distance === 0 || time === 0) {
-            return '00:00 min/mile';
+            return `00:00 ${unit.long}`;
         }
-        const distanceMiles = Number(distance) / 1609.344;
+        const distanceInUnits = Number(distance) / unit.meters;
         // Convert milliseconds to minutes
         const timeMin = time / (1000 * 60);
 
-        return this._formatPace(timeMin / distanceMiles, 'min/mile');
+        return this._formatPace(timeMin / distanceInUnits, unit.long);
     }
 
     _lapLabel() {
@@ -895,7 +899,7 @@ export class RacePanel extends LitElement {
             <div class="root">
                 <div class="header">
                     Distance: ${this.distance}
-                    <div class="projected-pace">Pace to PR: ${this._computePaceinMilesFromDistance(this.distance, this.pr)}</div>
+                    <div class="projected-pace">Pace to PR: ${this._computePaceFromDistance(this.distance, this.pr)}</div>
                 </div>
                 <div class="timer">
                     <div class="track">

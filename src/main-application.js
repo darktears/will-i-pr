@@ -9,6 +9,7 @@ import '@shoelace-style/shoelace/dist/components/switch/switch.js';
 import './setup-panel.js';
 import './race-panel.js';
 import './main-header.js';
+import './settings-panel.js';
 import './rotate-box.js';
 import { setBasePath } from '@shoelace-style/shoelace/dist/utilities/base-path.js';
 setBasePath('/will-i-pr/');
@@ -110,16 +111,39 @@ export class MainApplication extends LitElement {
   }
 
   _backClicked() {
+    const settingsPanel = this.shadowRoot.querySelector('settings-panel');
+    if (settingsPanel.open) {
+      settingsPanel.open = false;
+      this._mainHeader.settingsOpen = false;
+      return;
+    }
     this._setupPanel.style.display = "block";
     this._racePanel.resetRace();
   }
 
+  _openSettings() {
+    const settingsPanel = this.shadowRoot.querySelector('settings-panel');
+    // Leave the header visible above the settings screen.
+    settingsPanel.style.setProperty('--top', `${this._mainHeader.getBoundingClientRect().bottom}px`);
+    settingsPanel.open = true;
+    this._mainHeader.settingsOpen = true;
+  }
+
+  _settingsClosed() {
+    this._mainHeader.settingsOpen = false;
+  }
+
+  _unitsChanged(event) {
+    this._racePanel.units = event.detail.units;
+  }
+
   render() {
     return html`
-      <main-header @back-clicked="${this._backClicked}"></main-header>
+      <main-header @back-clicked="${this._backClicked}" @settings-clicked="${this._openSettings}"></main-header>
       <rotate-box id="fullscreen-rotate"></rotate-box>
       <setup-panel @distance-changed="${this._distanceChanged}" @pr-changed="${this._prChanged}"></setup-panel>
       <race-panel></race-panel>
+      <settings-panel @units-changed="${this._unitsChanged}" @settings-closed="${this._settingsClosed}"></settings-panel>
       <div class="alert-sw">
         <sl-alert id="sw-alert" variant="primary" closable duration="10000">
           <sl-icon slot="icon" name="info-circle"></sl-icon>
