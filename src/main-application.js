@@ -139,13 +139,17 @@ export class MainApplication extends LitElement {
     this._racePanel.units = event.detail.units;
   }
 
+  _projectionChanged(event) {
+    this._racePanel.projection = event.detail.projection;
+  }
+
   render() {
     return html`
       <main-header @back-clicked="${this._backClicked}" @settings-clicked="${this._openSettings}"></main-header>
       <rotate-box id="fullscreen-rotate"></rotate-box>
       <setup-panel @distance-changed="${this._distanceChanged}" @pr-changed="${this._prChanged}"></setup-panel>
       <race-panel></race-panel>
-      <settings-panel @units-changed="${this._unitsChanged}" @settings-closed="${this._settingsClosed}"></settings-panel>
+      <settings-panel @units-changed="${this._unitsChanged}" @projection-changed="${this._projectionChanged}" @settings-closed="${this._settingsClosed}"></settings-panel>
       <div class="alert-sw">
         <sl-alert id="sw-alert" variant="primary" closable duration="10000">
           <sl-icon slot="icon" name="info-circle"></sl-icon>

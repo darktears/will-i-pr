@@ -100,6 +100,7 @@ export class SettingsPanel extends LitElement {
         return {
             open: { type: Boolean, reflect: true },
             _units: { state: true },
+            _projection: { state: true },
             _accent: { state: true },
         };
     }
@@ -109,6 +110,7 @@ export class SettingsPanel extends LitElement {
         this.open = false;
         const settings = loadSettings();
         this._units = settings.units;
+        this._projection = settings.projection;
         this._accent = settings.accent;
     }
 
@@ -135,6 +137,15 @@ export class SettingsPanel extends LitElement {
             composed: true }));
     }
 
+    _projectionChanged(event) {
+        this._projection = event.target.value;
+        saveSettings({ projection: this._projection });
+        this.dispatchEvent(new CustomEvent('projection-changed', {
+            detail: { projection: this._projection },
+            bubbles: true,
+            composed: true }));
+    }
+
     _close() {
         this.open = false;
         this.dispatchEvent(new CustomEvent('settings-closed', { bubbles: true, composed: true }));
@@ -155,6 +166,14 @@ export class SettingsPanel extends LitElement {
                             <sl-radio-button value="km">Kilometers</sl-radio-button>
                         </sl-radio-group>
                         <div class="hint">Used for the pace shown during and after a race.</div>
+                    </div>
+                    <div class="setting">
+                        <div class="label">Projection based on</div>
+                        <sl-radio-group value="${this._projection}" @sl-change="${this._projectionChanged}">
+                            <sl-radio-button value="last">Last lap</sl-radio-button>
+                            <sl-radio-button value="last2">Last two laps</sl-radio-button>
+                        </sl-radio-group>
+                        <div class="hint">The pace assumed for the laps still to run. Until two laps are done, the last lap is used.</div>
                     </div>
                     <div class="setting">
                         <div class="label">Accent color</div>

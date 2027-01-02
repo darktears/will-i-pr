@@ -429,6 +429,7 @@ export class RacePanel extends LitElement {
             pr: {type: Number, reflectToAttribute: true, attribute: true },
             splits: {type: Array, reflectToAttribute: false, attribute: true },
             units: { type: String },
+            projection: { type: String },
             _projectedFinish: { state: true },
             _finished: { state: true }
         };
@@ -467,6 +468,13 @@ export class RacePanel extends LitElement {
         this._lights = [...this.shadowRoot.querySelectorAll('.light')];
     }
 
+    willUpdate(changed) {
+        // Re-project right away when the setting changes during a race.
+        if (changed.has('projection') && this._splits.length > 0) {
+            this._calculateProjectedFinishTime();
+        }
+    }
+
     updated() {
         this._updatePacingLights();
     }
@@ -494,7 +502,9 @@ export class RacePanel extends LitElement {
         this._wakeLock = null;
         this._projectedFinish = null;
         this._finished = false;
-        this.units = loadSettings().units;
+        const settings = loadSettings();
+        this.units = settings.units;
+        this.projection = settings.projection;
     }
 
     _calculateNumberOfLaps() {
@@ -601,16 +611,13 @@ export class RacePanel extends LitElement {
     }
 
     _calculateProjectedFinishTime() {
-        // The first split of a 1500m/3000m race is a partial lap; scale it to a 400m lap at constant pace.
-        let lapScale = 1;
-        if (this._splits.length === 1) {
-            if (this._distance === '1500') {
-                lapScale = 400 / 300;
-            } else if (this._distance === '3000') {
-                lapScale = 400 / 200;
-            }
-        }
-        this._projectedFinish = this._elapsedTime + this._splits[this._splits.length - 1] * lapScale * this._numberOfLapsLeft;
+        // Compare laps as 400m times; the first lap of a 1500m/3000m race is shorter.
+        const lapTimes = this._splits.map((time, i) => time * 400 / this._splitMeters(i));
+        // With a single lap done, the last two laps fall back to that one lap.
+        const recent = lapTimes.slice(this.projection === 'last2' ? -2 : -1);
+        const lapEstimate = recent.reduce((sum, time) => sum + time, 0) / recent.length;
+        const elapsedAtLastLap = this._splits.reduce((sum, time) => sum + time, 0);
+        this._projectedFinish = elapsedAtLastLap + lapEstimate * this._numberOfLapsLeft;
     }
 
     _formatShortTime(time) {
