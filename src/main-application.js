@@ -21,6 +21,9 @@ export class MainApplication extends LitElement {
     :host {
       width: 100vw;
       height: 100vh;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
       color: white;
       background-color: var(--app-bg);
     }
@@ -49,7 +52,16 @@ export class MainApplication extends LitElement {
     }
 
     main-header {
-      height: 5vh;
+      flex: none;
+      height: auto;
+    }
+
+    /* The screens take whatever height is left under the header. */
+    setup-panel,
+    race-panel {
+      flex: 1 1 0;
+      min-height: 0;
+      height: auto;
     }
   `;
 
@@ -104,6 +116,7 @@ export class MainApplication extends LitElement {
   }
 
   _distanceChanged(event) {
+    this._racePanel.style.display = '';
     this._racePanel.distance = event.detail.distance;
     this._mainHeader.isMainScreen = false;
   }
@@ -121,6 +134,7 @@ export class MainApplication extends LitElement {
     }
     this._setupPanel.style.display = "block";
     this._racePanel.resetRace();
+    this._racePanel.style.display = 'none';
   }
 
   _openSettings() {
@@ -172,7 +186,7 @@ export class MainApplication extends LitElement {
       <main-header @back-clicked="${this._backClicked}" @settings-clicked="${this._openSettings}" @easter-egg="${this._easterEgg}"></main-header>
       <rotate-box id="fullscreen-rotate"></rotate-box>
       <setup-panel @distance-changed="${this._distanceChanged}" @pr-changed="${this._prChanged}"></setup-panel>
-      <race-panel></race-panel>
+      <race-panel style="display: none"></race-panel>
       <settings-panel @units-changed="${this._unitsChanged}" @projection-changed="${this._projectionChanged}" @oz-off="${this._ozOff}" @settings-closed="${this._settingsClosed}"></settings-panel>
       <div class="alert-sw">
         <sl-alert id="sw-alert" variant="primary" closable duration="10000">

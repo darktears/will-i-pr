@@ -2079,32 +2079,33 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
         }
 
         .root {
+            --gap: clamp(6px, 1.4vh, 14px);
             width: 100vw;
-            height: 100vh;
+            height: 100%;
             display: flex;
             flex-direction: column;
         }
 
         .header {
             width: 100vw;
-            font-size: 1.5rem;
+            font-size: 1.3rem;
             display: flex;
             flex-direction: column;
             justify-content: center;
             align-items: center;
             gap: 4px;
-            margin-top: 3vh;
+            margin-top: var(--gap);
         }
 
         .split {
             display: flex;
             flex-direction: column;
             align-items: center;
-            padding: 6px 2px;
+            padding: 4px 2px;
             border: solid 1px var(--state-color);
             border-radius: 12px;
             background: color-mix(in srgb, var(--state-color) 20%, transparent);
-            font-size: 0.85rem;
+            font-size: 0.8rem;
         }
 
         .split-lap {
@@ -2112,7 +2113,7 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
         }
 
         .split-time {
-            font-size: 1.1rem;
+            font-size: 1rem;
             font-weight: bold;
         }
 
@@ -2124,7 +2125,6 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
             flex: 1;
             box-sizing: border-box;
             width: 100vw;
-            min-height: 20vh;
             border-top: solid 2px white;
             padding-left: 5px;
             padding-right: 5px;
@@ -2139,12 +2139,12 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
             flex-direction: column;
             justify-content: center;
             align-items: center;
-            margin-top: 3vh;
+            margin-top: var(--gap);
         }
 
         .track {
             position: relative;
-            width: min(94vw, 380px);
+            width: min(94vw, 340px);
             aspect-ratio: 360 / 210;
         }
 
@@ -2204,11 +2204,11 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
         }
 
         #elapsedTimer {
-            font-size: min(2.5rem, 9.5vw);
+            font-size: min(2.2rem, 8.5vw);
         }
 
         .lap-count {
-            font-size: 1.1rem;
+            font-size: 1rem;
             color: var(--theme-color-light);
         }
 
@@ -2217,8 +2217,17 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
             flex-direction: row;
             justify-content: center;
             align-items: center;
-            margin-top: 3vh;
+            margin-top: var(--gap);
             width: 100%;
+            font-size: 1.9rem;
+        }
+
+        /* Quick repeated taps on the buttons must not zoom or select on iOS. */
+        .timer-buttons sl-icon-button::part(base) {
+            touch-action: manipulation;
+            -webkit-user-select: none;
+            user-select: none;
+            -webkit-touch-callout: none;
         }
 
         #startButton {
@@ -2276,12 +2285,12 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
         .projected-time {
             width: 100%;
             box-sizing: border-box;
-            padding: 8px 20px 0;
+            padding: 6px 20px 0;
             display: flex;
             flex-direction: column;
             border-top: solid 2px white;
-            margin-top: 3vh;
-            margin-bottom: 3vh;
+            margin-top: var(--gap);
+            margin-bottom: var(--gap);
         }
 
         .ahead {
@@ -2327,7 +2336,7 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
         .laps {
             display: grid;
             grid-template-columns: repeat(var(--laps), 1fr);
-            margin-top: 14px;
+            margin-top: 10px;
         }
 
         .lap {
@@ -2393,7 +2402,7 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
 
         .projected-pace {
             color: var(--theme-color-light);
-            font-size: 1.2rem;
+            font-size: 1.1rem;
         }
 
         .split-header {
@@ -2406,8 +2415,8 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
             width: 100%;
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(78px, 1fr));
-            gap: 8px;
-            padding-bottom: 8px;
+            gap: 6px;
+            padding-bottom: 6px;
         }
 
         .results {
@@ -2510,6 +2519,37 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
             background-color: var(--theme-color);
             border-color: var(--theme-color);
             color: white;
+        }
+
+        /* Short screens (or a browser toolbar) get a tighter track and scoreboard so 8 laps of splits still fit. */
+        @media (max-height: 740px) {
+            .root {
+                --gap: 6px;
+            }
+
+            .header {
+                font-size: 1.15rem;
+            }
+
+            .track {
+                width: min(94vw, 280px);
+            }
+
+            #elapsedTimer {
+                font-size: min(1.9rem, 7.5vw);
+            }
+
+            .timer-buttons {
+                font-size: 1.6rem;
+            }
+
+            .value {
+                font-size: 1.3rem;
+            }
+
+            .laps {
+                margin-top: 6px;
+            }
         }
     `;static get properties(){return{distance:{type:Number,reflectToAttribute:!0,attribute:!0},pr:{type:Number,reflectToAttribute:!0,attribute:!0},splits:{type:Array,reflectToAttribute:!1,attribute:!0},units:{type:String},projection:{type:String},oz:{type:Boolean},_projectedFinish:{state:!0},_finished:{state:!0}}}set distance(e){let t=this._distance;this._distance=e,this._calculateNumberOfLaps(),this.requestUpdate(`distance`,t)}get distance(){return this._distance}set pr(e){let t=this._pr;this._pr=e,this.requestUpdate(`pr`,t)}get pr(){return this._pr}set splits(e){let t=this._splits;this._splits=e,this.requestUpdate(`splits`,t)}get splits(){return this._splits}firstUpdated(){this._elapsedTimer=this.shadowRoot.querySelector(`#elapsedTimer`),this._startButton=this.shadowRoot.querySelector(`#startButton`),this._resetButton=this.shadowRoot.querySelector(`#resetButton`),this._lapButton=this.shadowRoot.querySelector(`#lapButton`),this._lights=[...this.shadowRoot.querySelectorAll(`.light`)]}willUpdate(e){e.has(`projection`)&&this._splits.length>0&&this._calculateProjectedFinishTime()}updated(){this._updatePacingLights()}_distance;_pr;_numberOfLapsLeft;_timer;_elapsedTimer;_startButton;_resetButton;_lapButton;_splits=[];_elapsedTime;_startedAt=0;_wakeLock;constructor(){super(),this._distance=0,this._pr=0,this._numberOfLapsLeft=0,this._timer=null,this._elapsedTime=0,this._wakeLock=null,this._projectedFinish=null,this._finished=!1;let e=up();this.units=e.units,this.projection=e.projection,this.oz=document.documentElement.classList.contains(`oz`)}_calculateNumberOfLaps(){this._numberOfLapsLeft=Math.ceil(this.distance/400)}async _startRace(){if(this._timer!=null)this._syncElapsedTime(),this._updatePacingLights(),clearInterval(this._timer),this._timer=null,this._startButton.name=`play-circle`,this._startButton.label=`start`,this._lapButton.disabled=!0,this._wakeLock&&this._wakeLock.release().then(()=>{this._wakeLock=null});else if(this._startedAt=performance.now()-this._elapsedTime,this._timer=setInterval(()=>this._updateTimerDisplay(),10),this._startButton.name=`pause-circle`,this._startButton.label=`pause`,this._resetButton.disabled=!1,this._lapButton.disabled=!1,`wakeLock`in navigator&&this._wakeLock===null)try{this._wakeLock=await navigator.wakeLock.request(`screen`)}catch(e){console.log(`Error while trying to request Wake Lock : `+e)}}resetRace(){clearInterval(this._timer),this._timer=null,this._elapsedTime=0,this._updatePacingLights(),this.splits=[],this._calculateNumberOfLaps(),this._elapsedTimer.innerHTML=` 00 : 00 : 00`,this._lapButton.disabled=!0,this._projectedFinish=null,this._finished=!1,this._startButton.name=`play-circle`,this._startButton.label=`start`,this._wakeLock&&this._wakeLock.release().then(()=>{this._wakeLock=null})}_syncElapsedTime(){this._elapsedTime=Math.round(performance.now()-this._startedAt)}_updateTimerDisplay(){this._syncElapsedTime(),this._elapsedTimer.innerHTML=this._formatTime(this._elapsedTime),this._updatePacingLights()}_updatePacingLights(){if(!this._lights)return;let e=Number(this.distance),t=this.pr>0?Math.min(this._elapsedTime/this.pr,1)*e:0,n=(1-e%400/400+t/400)*rm;this._lights.forEach((e,t)=>{let r=((n-t)%rm+rm)%rm;r>rm/2&&(r-=rm);let i=r<0?Math.max(0,1+r):Math.max(0,1-r/im);e.setAttribute(`opacity`,.18+.82*i),e.setAttribute(`r`,1.8+1.6*i)})}_lap(){this._syncElapsedTime();let e=this._splits.reduce((e,t)=>e+t,0);this.splits=[...this._splits,this._elapsedTime-e],this._numberOfLapsLeft--,this._calculateProjectedFinishTime(),this._numberOfLapsLeft===0&&(this._lapButton.disabled=!0,this._startRace(),this._finished=!0)}_lapEstimate(){let e=this._splits.map((e,t)=>e*400/this._splitMeters(t)).slice(this.projection===`last2`?-2:-1);return e.reduce((e,t)=>e+t,0)/e.length}_calculateProjectedFinishTime(){let e=this._splits.reduce((e,t)=>e+t,0);this._projectedFinish=e+this._lapEstimate()*this._numberOfLapsLeft}_formatShortTime(e){let t=Math.floor(e/6e4),n=Math.floor(e%6e4/1e3),r=Math.floor(e%1e3/10),i=e=>String(e).padStart(2,`0`);return`${t}:${i(n)}.${i(r)}`}_signedSeconds(e){let t=Math.abs(e)/1e3,n=e===0?``:e<0?`-`:`+`;return t>=60?`${n}${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,`0`)}`:`${n}${t.toFixed(1)}`}_lapMarks(){let e=Number(this.distance),t=Math.ceil(e/400),n=this._splits.length,r=n>0?this._lapEstimate():null,i=0,a=0;return Array.from({length:t},(t,o)=>{i+=this._splitMeters(o),o<n?a+=this._splits[o]:r!==null&&(a+=r*this._splitMeters(o)/400);let s=o<n||r!==null;return{lap:o+1,done:o<n,delta:s?a-this.pr*i/e:null}})}_renderTimeline(){let e=this._projectedFinish,t=e===null?0:e-this.pr,n=e===null?``:t<=0?`ahead`:`behind`,r=this._lapMarks(),i=this._splits.length;return T`
             <div class="scoreboard">
@@ -3535,6 +3575,9 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
     :host {
       width: 100vw;
       height: 100vh;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
       color: white;
       background-color: var(--app-bg);
     }
@@ -3563,13 +3606,22 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
     }
 
     main-header {
-      height: 5vh;
+      flex: none;
+      height: auto;
     }
-  `;_swAlert;_wb;_wbRegistration=void 0;_mainHeader;_setupPanel;_racePanel;static get properties(){return{viewportWidth:{type:String},viewportHeight:{type:String}}}firstUpdated(){this._swAlert=this.shadowRoot.querySelector(`#sw-alert`),`serviceWorker`in navigator&&window.addEventListener(`load`,async()=>{this._wb=new ii(`./sw.js`),this._wb.addEventListener(`waiting`,()=>this._showSWAlert()),this._wb.addEventListener(`externalwaiting`,()=>this._showSWAlert()),this._wbRegistration=await this._wb.register()}),this._setupPanel=this.shadowRoot.querySelector(`setup-panel`),this._racePanel=this.shadowRoot.querySelector(`race-panel`),this._mainHeader=this.shadowRoot.querySelector(`main-header`)}constructor(){super()}_showSWAlert(){this._swAlert.show()}_reloadSW(){this._wb.addEventListener(`controlling`,()=>{window.location.reload(),this._wbRegistration=void 0}),this._wbRegistration&&this._wbRegistration.waiting&&ir(this._wbRegistration.waiting,{type:`SKIP_WAITING`})}_distanceChanged(e){this._racePanel.distance=e.detail.distance,this._mainHeader.isMainScreen=!1}_prChanged(e){this._racePanel.pr=e.detail.pr}_backClicked(){let e=this.shadowRoot.querySelector(`settings-panel`);e.open?(e.open=!1,this._mainHeader.settingsOpen=!1):(this._setupPanel.style.display=`block`,this._racePanel.resetRace())}_openSettings(){let e=this.shadowRoot.querySelector(`settings-panel`);e.style.setProperty(`--top`,`${this._mainHeader.getBoundingClientRect().bottom}px`),e.open=!0,this._mainHeader.settingsOpen=!0}_settingsClosed(){this._mainHeader.settingsOpen=!1}_unitsChanged(e){this._racePanel.units=e.detail.units}_projectionChanged(e){this._racePanel.projection=e.detail.projection}_easterEgg(){let e=up(),t=!e.oz;dp({oz:t}),em({...e,oz:t}),this._racePanel.oz=t,this._showToast(t?`We're not in Kansas anymore.`:`There's no place like home.`)}_ozOff(){this._racePanel.oz=!1,this._showToast(`There's no place like home.`)}_showToast(e){let t=document.createElement(`sl-alert`);t.variant=`success`,t.closable=!0,t.duration=3e3,t.textContent=e,document.body.append(t),t.toast()}render(){return T`
+
+    /* The screens take whatever height is left under the header. */
+    setup-panel,
+    race-panel {
+      flex: 1 1 0;
+      min-height: 0;
+      height: auto;
+    }
+  `;_swAlert;_wb;_wbRegistration=void 0;_mainHeader;_setupPanel;_racePanel;static get properties(){return{viewportWidth:{type:String},viewportHeight:{type:String}}}firstUpdated(){this._swAlert=this.shadowRoot.querySelector(`#sw-alert`),`serviceWorker`in navigator&&window.addEventListener(`load`,async()=>{this._wb=new ii(`./sw.js`),this._wb.addEventListener(`waiting`,()=>this._showSWAlert()),this._wb.addEventListener(`externalwaiting`,()=>this._showSWAlert()),this._wbRegistration=await this._wb.register()}),this._setupPanel=this.shadowRoot.querySelector(`setup-panel`),this._racePanel=this.shadowRoot.querySelector(`race-panel`),this._mainHeader=this.shadowRoot.querySelector(`main-header`)}constructor(){super()}_showSWAlert(){this._swAlert.show()}_reloadSW(){this._wb.addEventListener(`controlling`,()=>{window.location.reload(),this._wbRegistration=void 0}),this._wbRegistration&&this._wbRegistration.waiting&&ir(this._wbRegistration.waiting,{type:`SKIP_WAITING`})}_distanceChanged(e){this._racePanel.style.display=``,this._racePanel.distance=e.detail.distance,this._mainHeader.isMainScreen=!1}_prChanged(e){this._racePanel.pr=e.detail.pr}_backClicked(){let e=this.shadowRoot.querySelector(`settings-panel`);e.open?(e.open=!1,this._mainHeader.settingsOpen=!1):(this._setupPanel.style.display=`block`,this._racePanel.resetRace(),this._racePanel.style.display=`none`)}_openSettings(){let e=this.shadowRoot.querySelector(`settings-panel`);e.style.setProperty(`--top`,`${this._mainHeader.getBoundingClientRect().bottom}px`),e.open=!0,this._mainHeader.settingsOpen=!0}_settingsClosed(){this._mainHeader.settingsOpen=!1}_unitsChanged(e){this._racePanel.units=e.detail.units}_projectionChanged(e){this._racePanel.projection=e.detail.projection}_easterEgg(){let e=up(),t=!e.oz;dp({oz:t}),em({...e,oz:t}),this._racePanel.oz=t,this._showToast(t?`We're not in Kansas anymore.`:`There's no place like home.`)}_ozOff(){this._racePanel.oz=!1,this._showToast(`There's no place like home.`)}_showToast(e){let t=document.createElement(`sl-alert`);t.variant=`success`,t.closable=!0,t.duration=3e3,t.textContent=e,document.body.append(t),t.toast()}render(){return T`
       <main-header @back-clicked="${this._backClicked}" @settings-clicked="${this._openSettings}" @easter-egg="${this._easterEgg}"></main-header>
       <rotate-box id="fullscreen-rotate"></rotate-box>
       <setup-panel @distance-changed="${this._distanceChanged}" @pr-changed="${this._prChanged}"></setup-panel>
-      <race-panel></race-panel>
+      <race-panel style="display: none"></race-panel>
       <settings-panel @units-changed="${this._unitsChanged}" @projection-changed="${this._projectionChanged}" @oz-off="${this._ozOff}" @settings-closed="${this._settingsClosed}"></settings-panel>
       <div class="alert-sw">
         <sl-alert id="sw-alert" variant="primary" closable duration="10000">

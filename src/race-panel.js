@@ -49,32 +49,33 @@ export class RacePanel extends LitElement {
         }
 
         .root {
+            --gap: clamp(6px, 1.4vh, 14px);
             width: 100vw;
-            height: 100vh;
+            height: 100%;
             display: flex;
             flex-direction: column;
         }
 
         .header {
             width: 100vw;
-            font-size: 1.5rem;
+            font-size: 1.3rem;
             display: flex;
             flex-direction: column;
             justify-content: center;
             align-items: center;
             gap: 4px;
-            margin-top: 3vh;
+            margin-top: var(--gap);
         }
 
         .split {
             display: flex;
             flex-direction: column;
             align-items: center;
-            padding: 6px 2px;
+            padding: 4px 2px;
             border: solid 1px var(--state-color);
             border-radius: 12px;
             background: color-mix(in srgb, var(--state-color) 20%, transparent);
-            font-size: 0.85rem;
+            font-size: 0.8rem;
         }
 
         .split-lap {
@@ -82,7 +83,7 @@ export class RacePanel extends LitElement {
         }
 
         .split-time {
-            font-size: 1.1rem;
+            font-size: 1rem;
             font-weight: bold;
         }
 
@@ -94,7 +95,6 @@ export class RacePanel extends LitElement {
             flex: 1;
             box-sizing: border-box;
             width: 100vw;
-            min-height: 20vh;
             border-top: solid 2px white;
             padding-left: 5px;
             padding-right: 5px;
@@ -109,12 +109,12 @@ export class RacePanel extends LitElement {
             flex-direction: column;
             justify-content: center;
             align-items: center;
-            margin-top: 3vh;
+            margin-top: var(--gap);
         }
 
         .track {
             position: relative;
-            width: min(94vw, 380px);
+            width: min(94vw, 340px);
             aspect-ratio: 360 / 210;
         }
 
@@ -174,11 +174,11 @@ export class RacePanel extends LitElement {
         }
 
         #elapsedTimer {
-            font-size: min(2.5rem, 9.5vw);
+            font-size: min(2.2rem, 8.5vw);
         }
 
         .lap-count {
-            font-size: 1.1rem;
+            font-size: 1rem;
             color: var(--theme-color-light);
         }
 
@@ -187,8 +187,17 @@ export class RacePanel extends LitElement {
             flex-direction: row;
             justify-content: center;
             align-items: center;
-            margin-top: 3vh;
+            margin-top: var(--gap);
             width: 100%;
+            font-size: 1.9rem;
+        }
+
+        /* Quick repeated taps on the buttons must not zoom or select on iOS. */
+        .timer-buttons sl-icon-button::part(base) {
+            touch-action: manipulation;
+            -webkit-user-select: none;
+            user-select: none;
+            -webkit-touch-callout: none;
         }
 
         #startButton {
@@ -246,12 +255,12 @@ export class RacePanel extends LitElement {
         .projected-time {
             width: 100%;
             box-sizing: border-box;
-            padding: 8px 20px 0;
+            padding: 6px 20px 0;
             display: flex;
             flex-direction: column;
             border-top: solid 2px white;
-            margin-top: 3vh;
-            margin-bottom: 3vh;
+            margin-top: var(--gap);
+            margin-bottom: var(--gap);
         }
 
         .ahead {
@@ -297,7 +306,7 @@ export class RacePanel extends LitElement {
         .laps {
             display: grid;
             grid-template-columns: repeat(var(--laps), 1fr);
-            margin-top: 14px;
+            margin-top: 10px;
         }
 
         .lap {
@@ -363,7 +372,7 @@ export class RacePanel extends LitElement {
 
         .projected-pace {
             color: var(--theme-color-light);
-            font-size: 1.2rem;
+            font-size: 1.1rem;
         }
 
         .split-header {
@@ -376,8 +385,8 @@ export class RacePanel extends LitElement {
             width: 100%;
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(78px, 1fr));
-            gap: 8px;
-            padding-bottom: 8px;
+            gap: 6px;
+            padding-bottom: 6px;
         }
 
         .results {
@@ -480,6 +489,37 @@ export class RacePanel extends LitElement {
             background-color: var(--theme-color);
             border-color: var(--theme-color);
             color: white;
+        }
+
+        /* Short screens (or a browser toolbar) get a tighter track and scoreboard so 8 laps of splits still fit. */
+        @media (max-height: 740px) {
+            .root {
+                --gap: 6px;
+            }
+
+            .header {
+                font-size: 1.15rem;
+            }
+
+            .track {
+                width: min(94vw, 280px);
+            }
+
+            #elapsedTimer {
+                font-size: min(1.9rem, 7.5vw);
+            }
+
+            .timer-buttons {
+                font-size: 1.6rem;
+            }
+
+            .value {
+                font-size: 1.3rem;
+            }
+
+            .laps {
+                margin-top: 6px;
+            }
         }
     `;
 
