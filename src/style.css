@@ -1,6 +1,11 @@
 :root {
   --theme-color: rgb(0, 128, 128);
   --theme-color-light: color-mix(in srgb, var(--theme-color) 70%, white);
+  --app-bg: black;
+}
+
+html.oz {
+  --app-bg: #062b1c;
 }
 
 /* Shoelace's dark scale runs dark (50) to light (950); 600 is the main shade. */
@@ -25,7 +30,7 @@ body {
   height: 100%;
   width: 100%;
   font-family: 'Roboto', sans-serif;
-  background: black;
+  background: var(--app-bg);
   color: white;
   overflow: hidden;
   position: fixed;

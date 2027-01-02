@@ -32,6 +32,8 @@ static styles = css`
 
     .header {
         flex: 1;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
     }
 
     sl-icon-button {
@@ -76,6 +78,16 @@ _settingsClicked() {
     this.dispatchEvent(new CustomEvent('settings-clicked', { bubbles: true, composed: true }));
 }
 
+// Seven quick taps on the title is the hidden switch.
+_titleClicked() {
+    const now = Date.now();
+    this._taps = [...this._taps.filter(time => now - time < 3000), now];
+    if (this._taps.length >= 7) {
+        this._taps = [];
+        this.dispatchEvent(new CustomEvent('easter-egg', { bubbles: true, composed: true }));
+    }
+}
+
 firstUpdated() {}
 
 _isMainScreen;
@@ -84,6 +96,7 @@ constructor() {
     super();
     this._isMainScreen = true;
     this.settingsOpen = false;
+    this._taps = [];
 }
 
 render() {
@@ -91,7 +104,7 @@ render() {
     <div class="root">
         <sl-icon-button name="arrow-left-square" label="Back" ?disabled=${this.isMainScreen && !this.settingsOpen}
             @click="${this._backClicked}"></sl-icon-button>
-        <div class="header">PR Chaser</div>
+        <div class="header" @click="${this._titleClicked}">PR Chaser</div>
         <sl-icon-button name="gear" label="Settings" @click="${this._settingsClicked}"></sl-icon-button>
     </div>
     `;

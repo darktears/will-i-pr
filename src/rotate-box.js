@@ -13,7 +13,7 @@ export class RotateBox extends LitElement {
             display: flex;
             text-align: center;
             align-items: center;
-            background-color: black;
+            background-color: var(--app-bg);
             color: white;
         }
 

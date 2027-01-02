@@ -136,7 +136,24 @@ export class RacePanel extends LitElement {
         }
 
         .lane.infield {
-            fill: black;
+            fill: var(--app-bg);
+        }
+
+        /* Hidden Wizard of Oz theme: yellow bricks, an emerald infield and ruby lights. */
+        .track.oz .lane {
+            stroke: #8a6500;
+        }
+
+        .track.oz .lane.surface {
+            fill: url(#bricks);
+        }
+
+        .track.oz .lane.infield {
+            fill: color-mix(in srgb, var(--theme-color) 55%, black);
+        }
+
+        .track.oz .light {
+            fill: #e11d48;
         }
 
         .finish-line {
@@ -319,7 +336,7 @@ export class RacePanel extends LitElement {
         }
 
         .lap.upcoming .lap-dot {
-            background: black;
+            background: var(--app-bg);
             border: solid 2px #52525b;
         }
 
@@ -370,7 +387,7 @@ export class RacePanel extends LitElement {
             overflow-y: auto;
             box-sizing: border-box;
             padding: 16px;
-            background: black;
+            background: var(--app-bg);
             display: flex;
             justify-content: center;
         }
@@ -452,7 +469,7 @@ export class RacePanel extends LitElement {
             display: flex;
             gap: 12px;
             padding: 12px 0;
-            background: black;
+            background: var(--app-bg);
         }
 
         .results-actions sl-button {
@@ -473,6 +490,7 @@ export class RacePanel extends LitElement {
             splits: {type: Array, reflectToAttribute: false, attribute: true },
             units: { type: String },
             projection: { type: String },
+            oz: { type: Boolean },
             _projectedFinish: { state: true },
             _finished: { state: true }
         };
@@ -548,6 +566,7 @@ export class RacePanel extends LitElement {
         const settings = loadSettings();
         this.units = settings.units;
         this.projection = settings.projection;
+        this.oz = document.documentElement.classList.contains('oz');
     }
 
     _calculateNumberOfLaps() {
@@ -891,7 +910,7 @@ export class RacePanel extends LitElement {
         const font = (size, weight = 'normal') => `${weight} ${size}px Roboto, system-ui, sans-serif`;
         await document.fonts.ready;
 
-        ctx.fillStyle = '#000';
+        ctx.fillStyle = resolveColor('var(--app-bg)');
         ctx.fillRect(0, 0, WIDTH, height);
 
         const accent = resolveColor('var(--theme-color)');
@@ -991,8 +1010,16 @@ export class RacePanel extends LitElement {
                     <div class="projected-pace">Pace to PR: ${this._computePaceFromDistance(this.distance, this.pr)}</div>
                 </div>
                 <div class="timer">
-                    <div class="track">
+                    <div class="track ${this.oz ? 'oz' : ''}">
                         <svg viewBox="0 0 360 210" aria-hidden="true">
+                            <defs>
+                                <pattern id="bricks" width="30" height="16" patternUnits="userSpaceOnUse">
+                                    <rect width="30" height="16" fill="#f5c518"/>
+                                    <rect x="1" y="1" width="13" height="6" fill="#ffe066" opacity="0.55"/>
+                                    <rect x="16" y="9" width="13" height="6" fill="#ffe066" opacity="0.35"/>
+                                    <path d="M0 .5H30M0 8.5H30M15 0V8M0 8V16" stroke="#a87b00" stroke-width="1.2" fill="none"/>
+                                </pattern>
+                            </defs>
                             <rect class="lane surface" x="4" y="4" width="352" height="202" rx="101"/>
                             <rect class="lane" x="12" y="12" width="336" height="186" rx="93"/>
                             <rect class="lane" x="20" y="20" width="320" height="170" rx="85"/>

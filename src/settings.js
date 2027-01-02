@@ -1,6 +1,7 @@
 const STORAGE_KEY = 'pr-chaser:settings';
 
 export const DEFAULT_ACCENT = '#008080';
+const OZ_ACCENT = '#0a9a5f';
 
 // Which recent laps set the pace assumed for the laps still to run.
 export const PROJECTIONS = ['last', 'last2'];
@@ -12,7 +13,7 @@ export const UNITS = {
 };
 
 export function loadSettings() {
-    const settings = { units: 'miles', accent: DEFAULT_ACCENT, projection: 'last' };
+    const settings = { units: 'miles', accent: DEFAULT_ACCENT, projection: 'last', oz: false };
     try {
         Object.assign(settings, JSON.parse(localStorage.getItem(STORAGE_KEY)));
     } catch {
@@ -27,6 +28,7 @@ export function loadSettings() {
     if (!PROJECTIONS.includes(settings.projection)) {
         settings.projection = 'last';
     }
+    settings.oz = settings.oz === true;
     return settings;
 }
 
@@ -37,6 +39,12 @@ export function saveSettings(changes) {
     } catch {
         // Persisting settings is optional.
     }
+}
+
+// Applies the colors for the saved settings; the hidden Oz theme overrides the chosen accent.
+export function applyAppearance(settings) {
+    applyAccent(settings.oz ? OZ_ACCENT : settings.accent);
+    document.documentElement.classList.toggle('oz', settings.oz);
 }
 
 export function applyAccent(color) {

@@ -4,7 +4,7 @@ import '@shoelace-style/shoelace/dist/components/radio-group/radio-group.js';
 import '@shoelace-style/shoelace/dist/components/radio-button/radio-button.js';
 import '@shoelace-style/shoelace/dist/components/button/button.js';
 import '@shoelace-style/shoelace/dist/components/color-picker/color-picker.js';
-import { DEFAULT_ACCENT, applyAccent, loadSettings, saveSettings } from './settings.js';
+import { DEFAULT_ACCENT, applyAppearance, loadSettings, saveSettings } from './settings.js';
 
 const SWATCHES = ['#008080', '#2563eb', '#7c3aed', '#db2777', '#dc2626', '#ea580c', '#ca8a04', '#16a34a'];
 
@@ -17,7 +17,7 @@ export class SettingsPanel extends LitElement {
             overflow-y: auto;
             box-sizing: border-box;
             padding: 24px 16px;
-            background: black;
+            background: var(--app-bg);
             color: white;
             display: flex;
             justify-content: center;
@@ -116,8 +116,8 @@ export class SettingsPanel extends LitElement {
 
     _setAccent(color) {
         this._accent = color;
-        applyAccent(color);
         saveSettings({ accent: color });
+        applyAppearance(loadSettings());
     }
 
     _accentChanged(event) {
@@ -125,7 +125,14 @@ export class SettingsPanel extends LitElement {
     }
 
     _resetAccent() {
-        this._setAccent(DEFAULT_ACCENT);
+        // Resetting also leaves the hidden Oz theme.
+        const wasOz = loadSettings().oz;
+        this._accent = DEFAULT_ACCENT;
+        saveSettings({ accent: DEFAULT_ACCENT, oz: false });
+        applyAppearance(loadSettings());
+        if (wasOz) {
+            this.dispatchEvent(new CustomEvent('oz-off', { bubbles: true, composed: true }));
+        }
     }
 
     _unitsChanged(event) {

@@ -19,7 +19,7 @@ export class SetupPanel extends LitElement {
         }
 
         .root {
-            background-color: black;
+            background-color: var(--app-bg);
             width: 100%;
             height: 100%;
             --sl-input-focus-ring-color: color-mix(in srgb, var(--theme-color) 40%, transparent);

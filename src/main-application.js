@@ -11,10 +11,10 @@ import './race-panel.js';
 import './main-header.js';
 import './settings-panel.js';
 import './rotate-box.js';
-import { loadSettings, applyAccent } from './settings.js';
+import { loadSettings, saveSettings, applyAppearance } from './settings.js';
 import { setBasePath } from '@shoelace-style/shoelace/dist/utilities/base-path.js';
 setBasePath('/will-i-pr/');
-applyAccent(loadSettings().accent);
+applyAppearance(loadSettings());
 
 export class MainApplication extends LitElement {
   static styles = css`
@@ -22,7 +22,7 @@ export class MainApplication extends LitElement {
       width: 100vw;
       height: 100vh;
       color: white;
-      background-color: black;
+      background-color: var(--app-bg);
     }
 
     *,
@@ -143,13 +143,37 @@ export class MainApplication extends LitElement {
     this._racePanel.projection = event.detail.projection;
   }
 
+  _easterEgg() {
+    const settings = loadSettings();
+    const oz = !settings.oz;
+    saveSettings({ oz });
+    applyAppearance({ ...settings, oz });
+    this._racePanel.oz = oz;
+    this._showToast(oz ? "We're not in Kansas anymore." : "There's no place like home.");
+  }
+
+  _ozOff() {
+    this._racePanel.oz = false;
+    this._showToast("There's no place like home.");
+  }
+
+  _showToast(message) {
+    const alert = document.createElement('sl-alert');
+    alert.variant = 'success';
+    alert.closable = true;
+    alert.duration = 3000;
+    alert.textContent = message;
+    document.body.append(alert);
+    alert.toast();
+  }
+
   render() {
     return html`
-      <main-header @back-clicked="${this._backClicked}" @settings-clicked="${this._openSettings}"></main-header>
+      <main-header @back-clicked="${this._backClicked}" @settings-clicked="${this._openSettings}" @easter-egg="${this._easterEgg}"></main-header>
       <rotate-box id="fullscreen-rotate"></rotate-box>
       <setup-panel @distance-changed="${this._distanceChanged}" @pr-changed="${this._prChanged}"></setup-panel>
       <race-panel></race-panel>
-      <settings-panel @units-changed="${this._unitsChanged}" @projection-changed="${this._projectionChanged}" @settings-closed="${this._settingsClosed}"></settings-panel>
+      <settings-panel @units-changed="${this._unitsChanged}" @projection-changed="${this._projectionChanged}" @oz-off="${this._ozOff}" @settings-closed="${this._settingsClosed}"></settings-panel>
       <div class="alert-sw">
         <sl-alert id="sw-alert" variant="primary" closable duration="10000">
           <sl-icon slot="icon" name="info-circle"></sl-icon>
